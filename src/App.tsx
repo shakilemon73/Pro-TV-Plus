@@ -354,11 +354,11 @@ export default function App() {
                   Download Free APK
                 </button>
 
-                {/* Google Play Store Badge Mock */}
-                <button
-                  onClick={() => {
-                    alert("Pro TV Plus APK is verified safe and clean. Google Play Store optimization is currently packaging for regional Android TV compliance. Click 'Download Free APK' to stream immediately!");
-                  }}
+                {/* Google Play Store Badge Link */}
+                <a
+                  href="https://drive.google.com/file/d/1Rmrhr5wK5AB970y1cDXhRwGgZLnQleNC/view?usp=drive_link"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#09090c]/90 hover:bg-neutral-950 border border-neutral-800/80 hover:border-neutral-700 text-white transition-all flex items-center justify-center gap-3 hover:-translate-y-0.5 cursor-pointer text-left"
                 >
                   <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -372,7 +372,7 @@ export default function App() {
                     <p className="text-[9px] uppercase text-neutral-500 font-mono leading-none tracking-widest">GET IT ON</p>
                     <p className="text-sm font-black font-display text-white leading-tight">Google Play</p>
                   </div>
-                </button>
+                </a>
               </div>
 
             </motion.div>
