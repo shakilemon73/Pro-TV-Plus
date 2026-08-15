@@ -29,7 +29,7 @@ export default function M3uParser({ onSelectChannel }: M3uParserProps) {
   const [activeGroup, setActiveGroup] = useState<string>('All');
   const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
 
-  // Parses M3U contents line-by-line using regular expressions
+  // Parses M3U contents line-by-line using robust regular expressions
   const parseM3uContents = (text: string) => {
     setIsParsing(true);
     setError(null);
@@ -38,33 +38,65 @@ export default function M3uParser({ onSelectChannel }: M3uParserProps) {
     
     setTimeout(() => {
       try {
-        const lines = text.split('\n');
+        const lines = text.split(/\r?\n/);
         const channels: M3uChannel[] = [];
         let currentItem: Partial<M3uChannel> = {};
 
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i].trim();
+          if (!line) continue;
 
           if (line.startsWith('#EXTINF:')) {
-            // Extract channel name (everything after the last comma)
+            // Extract channel name (everything after the last comma if not empty)
             const commaIndex = line.lastIndexOf(',');
-            const name = commaIndex !== -1 ? line.substring(commaIndex + 1).trim() : 'Unnamed Channel';
+            const rawName = commaIndex !== -1 ? line.substring(commaIndex + 1).trim() : '';
+            const name = rawName || currentItem.name || 'Live Sports Channel';
 
             // Extract logo URL
             const logoMatch = line.match(/tvg-logo="([^"]+)"/) || line.match(/logo="([^"]+)"/);
-            const logo = logoMatch ? logoMatch[1] : undefined;
+            const logo = logoMatch ? logoMatch[1] : currentItem.logo;
 
             // Extract category group
             const groupMatch = line.match(/group-title="([^"]+)"/) || line.match(/category="([^"]+)"/);
-            const category = groupMatch ? groupMatch[1] : 'Uncategorized';
+            const category = groupMatch ? groupMatch[1] : currentItem.category || 'Sports';
 
-            currentItem = { name, logo, category };
-          } else if (line.startsWith('http://') || line.startsWith('https://')) {
-            if (currentItem.name) {
-              currentItem.url = line;
-              channels.push(currentItem as M3uChannel);
-              currentItem = {};
+            // Extract user-agent if embedded in #EXTINF tag
+            const uaMatch = line.match(/http-user-agent="([^"]+)"/) || line.match(/user-agent="([^"]+)"/);
+            const userAgent = uaMatch ? uaMatch[1] : currentItem.userAgent;
+
+            // Extract referer
+            const refMatch = line.match(/http-referrer="([^"]+)"/) || line.match(/referrer="([^"]+)"/);
+            const referrer = refMatch ? refMatch[1] : currentItem.referrer;
+
+            currentItem = { ...currentItem, name, logo, category, userAgent, referrer };
+          } else if (line.startsWith('#EXTVLCOPT:')) {
+            // e.g. #EXTVLCOPT:http-user-agent=VLC/3.0.18 LibVLC/3.0.18
+            const opt = line.substring(11).trim();
+            if (opt.toLowerCase().startsWith('http-user-agent=')) {
+              currentItem.userAgent = opt.substring(16).trim();
+            } else if (opt.toLowerCase().startsWith('http-referrer=')) {
+              currentItem.referrer = opt.substring(14).trim();
             }
+          } else if (line.startsWith('#EXTHTTP:')) {
+            try {
+              const jsonStr = line.substring(9).trim();
+              const headersObj = JSON.parse(jsonStr);
+              if (headersObj['User-Agent']) currentItem.userAgent = headersObj['User-Agent'];
+              if (headersObj['Referer']) currentItem.referrer = headersObj['Referer'];
+            } catch (e) {
+              // ignore json parse error
+            }
+          } else if (line.startsWith('http://') || line.startsWith('https://')) {
+            const finalName = currentItem.name || `Live Feed #${channels.length + 1}`;
+            channels.push({
+              name: finalName,
+              url: line,
+              logo: currentItem.logo,
+              category: currentItem.category || 'Sports',
+              userAgent: currentItem.userAgent,
+              referrer: currentItem.referrer,
+            });
+            currentItem = {};
           }
         }
 
@@ -80,7 +112,7 @@ export default function M3uParser({ onSelectChannel }: M3uParserProps) {
       } finally {
         setIsParsing(false);
       }
-    }, 800);
+    }, 400);
   };
 
   const handleTrySample = () => {
@@ -95,12 +127,14 @@ export default function M3uParser({ onSelectChannel }: M3uParserProps) {
       name: m3uChan.name,
       logoUrl: m3uChan.logo || 'https://images.unsplash.com/photo-1540747737956-37872404a82a?w=400',
       streamUrl: m3uChan.url,
-      category: (m3uChan.category?.toLowerCase().includes('sport') ? 'sports' : 'bangla') as Channel['category'],
+      category: (m3uChan.category?.toLowerCase().includes('sport') || m3uChan.category?.toLowerCase().includes('cricket') ? 'sports' : 'bangla') as Channel['category'],
       isLive: true,
-      nowPlaying: 'Custom Stream Feed',
+      nowPlaying: 'Live Custom Broadcast',
       nowPlayingDetails: `Source URL: ${m3uChan.url}`,
-      resolution: 'Adaptive stream',
-      bitrate: 'VBR'
+      resolution: '1080p HD',
+      bitrate: 'Adaptive stream',
+      userAgent: m3uChan.userAgent,
+      referrer: m3uChan.referrer,
     };
     onSelectChannel(convertedChannel);
   };

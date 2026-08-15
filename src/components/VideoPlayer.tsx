@@ -100,12 +100,11 @@ export default function VideoPlayer({ channel, onRefresh }: VideoPlayerProps) {
 
     // Proxy configuration — use local Cloudflare Pages /api/proxy (no external dependency)
     const CLOUDFLARE_PAGES_PROXY = '/api/proxy?url=';
-    // Legacy remotes kept for reference only (not used)
-    // const DENO_PROXY = 'https://snowy-perch-1699.shakilemon73.deno.net/?url=';
-    // const CLOUDFLARE_WORKER_URL = 'https://protvplus-proxy.shakilemon71.workers.dev/?url=';
+    const userAgentParam = channel.userAgent ? `&ua=${encodeURIComponent(channel.userAgent)}` : '';
+    const referrerParam = channel.referrer ? `&ref=${encodeURIComponent(channel.referrer)}` : '';
 
     const streamSource = useProxy
-      ? `${CLOUDFLARE_PAGES_PROXY}${encodeURIComponent(channel.streamUrl)}`
+      ? `${CLOUDFLARE_PAGES_PROXY}${encodeURIComponent(channel.streamUrl)}${userAgentParam}${referrerParam}`
       : channel.streamUrl;
 
     if (Hls.isSupported()) {
@@ -147,15 +146,16 @@ export default function VideoPlayer({ channel, onRefresh }: VideoPlayerProps) {
         maxBufferHole: 0.5, // Fill small gaps
         highBufferWatchdogPeriod: 2, // Monitor buffer frequently
         
-        // Network optimization — send realistic browser headers so stream servers
-        // don't reject the request as a bot / unknown client
+        // Network optimization — send realistic browser headers or custom channel user agent
         fetchSetup: (context, initParams) => {
           const headers = new Headers(initParams.headers || {});
-          // Browser-like User-Agent (Chrome on Windows)
-          headers.set(
-            'User-Agent',
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36'
-          );
+          const activeUserAgent =
+            channel.userAgent ||
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36';
+          headers.set('User-Agent', activeUserAgent);
+          if (channel.referrer) {
+            headers.set('Referer', channel.referrer);
+          }
           // Accepted media types expected by HLS servers
           headers.set('Accept', 'application/x-mpegURL, application/vnd.apple.mpegurl, video/mp2t, */*');
           headers.set('Accept-Language', 'en-US,en;q=0.9');

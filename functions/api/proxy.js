@@ -1,11 +1,13 @@
 // Cloudflare Pages Function — /api/proxy
 // Proxies HLS .m3u8 playlists (rewriting segment URLs) and binary .ts segments.
-// Uses a realistic browser User-Agent + headers so stream servers don't block us.
+// Passes custom User-Agent and Referer headers per channel stream.
 
 export const onRequest = async (context) => {
   const { request } = context;
   const url = new URL(request.url);
   const targetUrl = url.searchParams.get('url');
+  const customUa = url.searchParams.get('ua') || request.headers.get('x-user-agent');
+  const customRef = url.searchParams.get('ref') || request.headers.get('x-referer');
 
   const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -32,21 +34,19 @@ export const onRequest = async (context) => {
     return new Response('Invalid url parameter', { status: 400, headers: corsHeaders });
   }
 
-  // Build upstream request headers that mimic a real browser
+  // Build upstream request headers mimicking real browser / custom channel player
+  const activeUserAgent =
+    customUa ||
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36';
+
   const upstreamHeaders = {
-    // Full Chrome 125 on Windows User-Agent — many IPTV servers reject non-browser UAs
-    'User-Agent':
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36',
-    // HLS-compatible Accept header
-    'Accept':
-      'application/x-mpegURL, application/vnd.apple.mpegurl, video/mp2t, */*;q=0.8',
+    'User-Agent': activeUserAgent,
+    'Accept': 'application/x-mpegURL, application/vnd.apple.mpegurl, video/mp2t, */*;q=0.8',
     'Accept-Language': 'en-US,en;q=0.9',
     'Accept-Encoding': 'gzip, deflate, br',
-    // Referer & Origin so token-protected streams allow the request
-    'Referer': parsedTarget.origin + '/',
+    'Referer': customRef || (parsedTarget.origin + '/'),
     'Origin': parsedTarget.origin,
     'Connection': 'keep-alive',
-    // Prevents caching on CDNs that honour this header
     'Cache-Control': 'no-cache',
     'Pragma': 'no-cache',
   };
@@ -61,7 +61,6 @@ export const onRequest = async (context) => {
     const upstream = await fetch(targetUrl, {
       method: request.method,
       headers: upstreamHeaders,
-      // Don't follow redirects blindly — let the worker stream the response body
       redirect: 'follow',
     });
 
@@ -79,6 +78,9 @@ export const onRequest = async (context) => {
       contentType.includes('mpegurl') ||
       contentType.includes('vnd.apple.mpegurl');
 
+    const uaParam = customUa ? `&ua=${encodeURIComponent(customUa)}` : '';
+    const refParam = customRef ? `&ref=${encodeURIComponent(customRef)}` : '';
+
     if (isPlaylist) {
       const body = await upstream.text();
       const baseUrl = targetUrl; // used to resolve relative segment URLs
@@ -95,7 +97,7 @@ export const onRequest = async (context) => {
               return t.replace(/URI="([^"]+)"/g, (_, p1) => {
                 try {
                   const abs = new URL(p1, baseUrl).href;
-                  return `URI="/api/proxy?url=${encodeURIComponent(abs)}"`;
+                  return `URI="/api/proxy?url=${encodeURIComponent(abs)}${uaParam}${refParam}"`;
                 } catch {
                   return `URI="${p1}"`;
                 }
@@ -107,7 +109,7 @@ export const onRequest = async (context) => {
           // Segment / child-playlist URL — could be relative or absolute
           try {
             const abs = new URL(t, baseUrl).href;
-            return `/api/proxy?url=${encodeURIComponent(abs)}`;
+            return `/api/proxy?url=${encodeURIComponent(abs)}${uaParam}${refParam}`;
           } catch {
             return line;
           }
@@ -139,7 +141,6 @@ export const onRequest = async (context) => {
     const contentLength = upstream.headers.get('content-length');
     if (contentLength) outHeaders.set('Content-Length', contentLength);
 
-    // Forward partial-content status for Range requests
     const cacheControl = upstream.headers.get('cache-control');
     outHeaders.set('Cache-Control', cacheControl || 'public, max-age=10');
 

@@ -29,27 +29,39 @@ async function startServer() {
   // HLS stream proxy to bypass browser Mixed-Content (HTTP on HTTPS) and CORS blocks
   app.get('/api/proxy', async (req, res) => {
     const targetUrl = req.query.url as string;
+    const customUa = (req.query.ua as string) || (req.headers['x-user-agent'] as string);
+    const customRef = (req.query.ref as string) || (req.headers['x-referer'] as string);
+
     if (!targetUrl) {
       return res.status(400).send('Missing url parameter');
     }
 
     try {
-      // Set up options for the fetch call
+      const activeUserAgent =
+        customUa ||
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36';
+
       const response = await fetch(targetUrl, {
         headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-          'Referer': new URL(targetUrl).origin,
+          'User-Agent': activeUserAgent,
+          'Referer': customRef || (new URL(targetUrl).origin + '/'),
+          'Origin': new URL(targetUrl).origin,
+          'Accept': 'application/x-mpegURL, application/vnd.apple.mpegurl, video/mp2t, */*;q=0.8',
+          'Accept-Language': 'en-US,en;q=0.9',
+          'Accept-Encoding': 'gzip, deflate, br',
         }
       });
 
-      if (!response.ok) {
+      if (!response.ok && response.status !== 206) {
         return res.status(response.status).send(`Failed to fetch target stream: ${response.statusText}`);
       }
 
       const contentType = response.headers.get('content-type') || '';
+      const uaParam = customUa ? `&ua=${encodeURIComponent(customUa)}` : '';
+      const refParam = customRef ? `&ref=${encodeURIComponent(customRef)}` : '';
       
       // If it's an M3U8 playlist, we rewrite relative URLs inside it to keep them proxied
-      if (targetUrl.includes('.m3u8') || contentType.includes('application/mpegurl') || contentType.includes('application/x-mpegurl') || contentType.includes('vnd.apple.mpegurl')) {
+      if (targetUrl.includes('.m3u8') || targetUrl.includes('.m3u') || contentType.includes('application/mpegurl') || contentType.includes('application/x-mpegurl') || contentType.includes('vnd.apple.mpegurl')) {
         const bodyText = await response.text();
         const lines = bodyText.split(/\r?\n/);
         
@@ -63,7 +75,7 @@ async function startServer() {
             if (trimmed.includes('URI=')) {
               return trimmed.replace(/URI="([^"]+)"/g, (match, p1) => {
                 const absUrl = resolveUrl(p1, targetUrl);
-                return `URI="/api/proxy?url=${encodeURIComponent(absUrl)}"`;
+                return `URI="/api/proxy?url=${encodeURIComponent(absUrl)}${uaParam}${refParam}"`;
               });
             }
             return line;
@@ -71,7 +83,7 @@ async function startServer() {
           
           // It's a stream URL line (either relative or absolute)
           const absoluteUrl = resolveUrl(trimmed, targetUrl);
-          return `/api/proxy?url=${encodeURIComponent(absoluteUrl)}`;
+          return `/api/proxy?url=${encodeURIComponent(absoluteUrl)}${uaParam}${refParam}`;
         });
 
         res.setHeader('Content-Type', 'application/x-mpegURL');
@@ -82,18 +94,19 @@ async function startServer() {
         const arrayBuffer = await response.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);
         
-        // Pass through content-type and cache-control headers if available
         if (contentType) {
           res.setHeader('Content-Type', contentType);
         } else if (targetUrl.includes('.ts')) {
           res.setHeader('Content-Type', 'video/mp2t');
+        } else if (targetUrl.includes('.aac')) {
+          res.setHeader('Content-Type', 'audio/aac');
         }
         
         const cacheControl = response.headers.get('cache-control');
         if (cacheControl) {
           res.setHeader('Cache-Control', cacheControl);
         } else {
-          res.setHeader('Cache-Control', 'public, max-age=86400');
+          res.setHeader('Cache-Control', 'public, max-age=10');
         }
         
         return res.send(buffer);

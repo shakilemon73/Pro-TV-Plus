@@ -30,21 +30,35 @@ async function startServer() {
   // HLS stream proxy — rewrites playlist URLs and pipes segments
   app.get('/api/proxy', async (req, res) => {
     const targetUrl = req.query.url;
+    const customUa = req.query.ua || req.headers['x-user-agent'];
+    const customRef = req.query.ref || req.headers['x-referer'];
+
     if (!targetUrl) return res.status(400).send('Missing url parameter');
 
     try {
+      const activeUserAgent =
+        customUa ||
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36';
+
       const response = await fetch(targetUrl, {
         headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-          'Referer': new URL(targetUrl).origin,
+          'User-Agent': activeUserAgent,
+          'Referer': customRef || (new URL(targetUrl).origin + '/'),
+          'Origin': new URL(targetUrl).origin,
+          'Accept': 'application/x-mpegURL, application/vnd.apple.mpegurl, video/mp2t, */*;q=0.8',
+          'Accept-Language': 'en-US,en;q=0.9',
+          'Accept-Encoding': 'gzip, deflate, br',
         }
       });
 
-      if (!response.ok) return res.status(response.status).send(`Upstream error: ${response.statusText}`);
+      if (!response.ok && response.status !== 206) return res.status(response.status).send(`Upstream error: ${response.statusText}`);
 
       const contentType = response.headers.get('content-type') || '';
-      const isM3u8 = targetUrl.includes('.m3u8') ||
+      const isM3u8 = targetUrl.includes('.m3u8') || targetUrl.includes('.m3u') ||
         contentType.includes('mpegurl') || contentType.includes('vnd.apple.mpegurl');
+
+      const uaParam = customUa ? `&ua=${encodeURIComponent(customUa)}` : '';
+      const refParam = customRef ? `&ref=${encodeURIComponent(customRef)}` : '';
 
       if (isM3u8) {
         const text = await response.text();
@@ -54,11 +68,11 @@ async function startServer() {
           if (t.startsWith('#')) {
             if (t.includes('URI=')) {
               return t.replace(/URI="([^"]+)"/g, (_, p1) =>
-                `URI="/api/proxy?url=${encodeURIComponent(resolveUrl(p1, targetUrl))}"`);
+                `URI="/api/proxy?url=${encodeURIComponent(resolveUrl(p1, targetUrl))}${uaParam}${refParam}"`);
             }
             return line;
           }
-          return `/api/proxy?url=${encodeURIComponent(resolveUrl(t, targetUrl))}`;
+          return `/api/proxy?url=${encodeURIComponent(resolveUrl(t, targetUrl))}${uaParam}${refParam}`;
         }).join('\n');
         res.setHeader('Content-Type', 'application/x-mpegURL');
         res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
@@ -69,8 +83,9 @@ async function startServer() {
       const buf = Buffer.from(await response.arrayBuffer());
       if (contentType) res.setHeader('Content-Type', contentType);
       else if (targetUrl.includes('.ts')) res.setHeader('Content-Type', 'video/mp2t');
+      else if (targetUrl.includes('.aac')) res.setHeader('Content-Type', 'audio/aac');
       const cc = response.headers.get('cache-control');
-      res.setHeader('Cache-Control', cc || 'public, max-age=86400');
+      res.setHeader('Cache-Control', cc || 'public, max-age=10');
       return res.send(buf);
     } catch (err) {
       console.error('Proxy error:', err.message);
