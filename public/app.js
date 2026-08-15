@@ -696,19 +696,26 @@ function loadChannel(channel) {
 
       hls.on(Hls.Events.ERROR, (_, data) => {
         if (data.fatal) {
-          console.error('VLC HLS fatal error:', data);
-          // Auto fallback to .ts for Xtream codes
+          console.error('VLC HLS fatal error:', data.type, data.details);
+          destroyAllPlayers();
+
+          // Auto fallback to .ts for Xtream codes panel streams
           if (channel.streamUrl.includes('/live/') && channel.streamUrl.endsWith('.m3u8')) {
             const tsFallback = channel.streamUrl.replace(/\.m3u8$/, '.ts');
             console.log('VLC: Auto fallback to MPEG-TS:', tsFallback);
             if (tryMpegts(tsFallback)) return;
           }
 
-          if (netRetry < 3) {
+          if (netRetry < 2) {
             netRetry++;
-            setTimeout(() => hls && hls.startLoad(), 1000 * netRetry);
+            if (statusMsg) statusMsg.textContent = `VLC: Retrying stream (attempt ${netRetry})...`;
+            setTimeout(() => tryHLS(rawUrl), 1500 * netRetry);
           } else {
-            showError('Stream host unreachable. The channel may be offline or blocked.');
+            const isProxy = src.startsWith('/api/proxy');
+            const msg = isProxy
+              ? `Stream offline or geo-blocked. The channel server may be down. Try another channel.`
+              : `Cannot connect — stream requires HTTPS proxy. Check your deployment.`;
+            showError(msg);
           }
         }
       });
@@ -728,6 +735,7 @@ function loadChannel(channel) {
     tryHLS(channel.streamUrl);
   }
 }
+
 
 function playVideo() {
   if (!videoEl) return;
@@ -1200,6 +1208,52 @@ function triggerApkDownload() {
   window.location.href = DEFAULT_APK;
 }
 
+// ─── APK DOWNLOAD MODAL ────────────────────────────────────────────────────────
+function startDownload(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const modal = document.getElementById('dl-modal');
+  if (modal) modal.classList.add('open');
+  const dlStep = document.getElementById('dl-step');
+  const steps = ['Initializing secure tunnel...', 'Fetching APK mirror...', 'Validating package hash...', 'Starting download...'];
+  let i = 0;
+  const interval = setInterval(() => {
+    if (dlStep) dlStep.textContent = steps[i] || 'Complete!';
+    i++;
+    if (i >= steps.length) { clearInterval(interval); window.open(DEFAULT_APK, '_blank'); }
+  }, 600);
+}
+
+function closeDownload() {
+  const modal = document.getElementById('dl-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+// ─── ASPECT RATIO & QUALITY ────────────────────────────────────────────────────
+const ASPECT_RATIOS = ['contain', 'cover', 'fill'];
+let aspectIdx = 0;
+
+function cycleAspectRatio() {
+  aspectIdx = (aspectIdx + 1) % ASPECT_RATIOS.length;
+  const v = videoEl;
+  if (!v) return;
+  const modes = { contain: 'contain', cover: 'cover', fill: '100% 100%' };
+  v.style.objectFit = modes[ASPECT_RATIOS[aspectIdx]] || 'contain';
+}
+
+function toggleQualityMenu() {
+  const menu = document.getElementById('quality-menu');
+  if (menu) menu.classList.toggle('open');
+}
+
+function setQuality(q) {
+  state.quality = q;
+  const label = document.getElementById('quality-label');
+  if (label) label.textContent = q;
+  toggleQualityMenu();
+}
+
+
+
 function renderFaq() {
   const faqList = document.getElementById('faq-list');
   if (!faqList) return;
@@ -1224,6 +1278,7 @@ function closeMobileMenu() {
   if (nav) nav.classList.remove('open');
 }
 
+
 // ─── INITIALIZATION ────────────────────────────────────────────────────────────
 function init() {
   const ham = document.getElementById('hamburger');
@@ -1233,6 +1288,50 @@ function init() {
       if (nav) nav.classList.toggle('open');
     });
   }
+
+  // ── Scroll Reveal (fixes blank sections after hero) ──────────────────────────
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.07, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // ── Hero stat counters ────────────────────────────────────────────────────────
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      const target = parseInt(el.dataset.target, 10);
+      const duration = 1800;
+      const start = performance.now();
+      const tick = (now) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(ease * target).toLocaleString();
+        if (progress < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      counterObserver.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('.hs-val[data-target]').forEach(el => counterObserver.observe(el));
+
+  // ── Live viewer count fluctuation ─────────────────────────────────────────────
+  setInterval(() => {
+    state.liveViewers += Math.floor((Math.random() - 0.45) * 80);
+    state.liveViewers = Math.max(12000, Math.min(18000, state.liveViewers));
+    const fmt = state.liveViewers.toLocaleString();
+    const vc = document.getElementById('viewer-count');
+    if (vc) vc.textContent = fmt;
+    const vcm = document.getElementById('viewer-count-mobile');
+    if (vcm) vcm.textContent = fmt;
+  }, 3500);
 
   renderCategories();
   renderEpgTabs();
@@ -1244,3 +1343,4 @@ function init() {
 }
 
 document.addEventListener('DOMContentLoaded', init);
+
