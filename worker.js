@@ -57,7 +57,7 @@ export default {
 
     const activeUserAgent =
       customUa ||
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36';
+      'VLC/3.0.18 LibVLC/3.0.18';
 
     try {
       // Fetch the target stream with appropriate headers
