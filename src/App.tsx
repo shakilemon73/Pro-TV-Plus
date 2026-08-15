@@ -194,7 +194,7 @@ export default function App() {
               {[
                 { label: 'Spotlight', href: '#hero-spotlight' },
                 { label: 'Core Specs', href: '#features-section' },
-                { label: 'Tuner Desk', href: '#player-section' },
+                { label: 'Tuner Deck Console', href: '#player-section' },
                 { label: 'IPTV Sandbox', href: '#m3u-section' },
                 { label: 'Device Setup', href: '#apk-section' },
                 { label: 'FAQ', href: '#faq-section' }
@@ -258,7 +258,7 @@ export default function App() {
               {[
                 { label: 'Spotlight', href: '#hero-spotlight' },
                 { label: 'Core Specs', href: '#features-section' },
-                { label: 'Tuner Desk', href: '#player-section' },
+                { label: 'Tuner Deck Console', href: '#player-section' },
                 { label: 'IPTV Sandbox', href: '#m3u-section' },
                 { label: 'Device Setup', href: '#apk-section' },
                 { label: 'FAQ', href: '#faq-section' }
@@ -399,7 +399,9 @@ export default function App() {
 
                 <div className="rounded-xl overflow-hidden bg-black border border-neutral-950">
                   <VideoPlayer 
-                    channel={selectedChannel} 
+                    channel={selectedChannel}
+                    channels={POPULAR_CHANNELS}
+                    onSelectChannel={handleSelectChannel}
                     onRefresh={handleRefreshStream}
                   />
                 </div>
@@ -603,15 +605,16 @@ export default function App() {
 
         </section>
 
-        {/* SECTION 3: Live TV Streaming Hub Dashboard (Tuner Desk) */}
+        {/* SECTION 3: Live TV Streaming Hub Dashboard (Tuner Deck Console) */}
         <section id="player-section" className="space-y-6 scroll-mt-24">
-          <div className="border-l-4 border-primary-red pl-4 flex items-center justify-between">
+          <div className="border-l-4 border-orange-500 pl-4 flex items-center justify-between">
             <div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white font-display">
-                Live TV Streaming Console
+              <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white font-display flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse"></span>
+                Tuner Deck Console
               </h2>
               <p className="text-xs text-neutral-400 mt-1 font-sans">
-                Curating: <span className="text-primary-red font-bold font-mono uppercase">{selectedChannel.name}</span> • Adapting source in real-time.
+                Active Feed: <span className="text-orange-400 font-bold font-mono uppercase">{selectedChannel.name}</span> • Instant VLC stream switching enabled.
               </p>
             </div>
             
@@ -761,7 +764,7 @@ export default function App() {
               <a href="#hero-spotlight" className="hover:text-white transition-all">Spotlight</a>
               <a href="#features-section" className="hover:text-white transition-all">Features</a>
               <a href="#categories-section" className="hover:text-white transition-all">Categories</a>
-              <a href="#player-section" className="hover:text-white transition-all">Tuner Desk</a>
+              <a href="#player-section" className="hover:text-white transition-all">Tuner Deck Console</a>
               <a href="#m3u-section" className="hover:text-white transition-all">M3U Sandbox</a>
               <a href="#apk-section" className="hover:text-white transition-all">Download APK</a>
             </div>
