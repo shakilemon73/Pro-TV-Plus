@@ -98,14 +98,14 @@ export default function VideoPlayer({ channel, onRefresh }: VideoPlayerProps) {
         });
     };
 
-    // Proxy configuration - Cloudflare Worker deployed
+    // Proxy configuration — use local Cloudflare Pages /api/proxy (no external dependency)
     const CLOUDFLARE_PAGES_PROXY = '/api/proxy?url=';
-    const DENO_PROXY = 'https://snowy-perch-1699.shakilemon73.deno.net/?url=';
-    const CLOUDFLARE_WORKER_URL = 'https://protvplus-proxy.shakilemon71.workers.dev/?url=';
-    const RELAY_PROXY = CLOUDFLARE_WORKER_URL; // Using deployed Cloudflare Worker with token support
+    // Legacy remotes kept for reference only (not used)
+    // const DENO_PROXY = 'https://snowy-perch-1699.shakilemon73.deno.net/?url=';
+    // const CLOUDFLARE_WORKER_URL = 'https://protvplus-proxy.shakilemon71.workers.dev/?url=';
 
-    const streamSource = useProxy 
-      ? `${RELAY_PROXY}${encodeURIComponent(channel.streamUrl)}`
+    const streamSource = useProxy
+      ? `${CLOUDFLARE_PAGES_PROXY}${encodeURIComponent(channel.streamUrl)}`
       : channel.streamUrl;
 
     if (Hls.isSupported()) {
@@ -147,11 +147,22 @@ export default function VideoPlayer({ channel, onRefresh }: VideoPlayerProps) {
         maxBufferHole: 0.5, // Fill small gaps
         highBufferWatchdogPeriod: 2, // Monitor buffer frequently
         
-        // Network optimization
+        // Network optimization — send realistic browser headers so stream servers
+        // don't reject the request as a bot / unknown client
         fetchSetup: (context, initParams) => {
-          // Add connection keep-alive and compression
+          const headers = new Headers(initParams.headers || {});
+          // Browser-like User-Agent (Chrome on Windows)
+          headers.set(
+            'User-Agent',
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36'
+          );
+          // Accepted media types expected by HLS servers
+          headers.set('Accept', 'application/x-mpegURL, application/vnd.apple.mpegurl, video/mp2t, */*');
+          headers.set('Accept-Language', 'en-US,en;q=0.9');
+          headers.set('Accept-Encoding', 'gzip, deflate, br');
           return {
             ...initParams,
+            headers,
             keepalive: true,
             credentials: 'omit',
           };
@@ -205,17 +216,24 @@ export default function VideoPlayer({ channel, onRefresh }: VideoPlayerProps) {
           console.error('Hls.js fatal error:', data);
           switch (data.type) {
             case Hls.ErrorTypes.NETWORK_ERROR:
-              if (networkErrorRetryCount < 5) { // Increased retries for poor connections
+              if (networkErrorRetryCount < 3) {
                 networkErrorRetryCount++;
-                const delay = Math.min(1000 * networkErrorRetryCount, 5000); // Progressive backoff
-                setStatusMessage(`Network error. Retrying in ${delay/1000}s (${networkErrorRetryCount}/5)...`);
+                const delay = Math.min(1000 * networkErrorRetryCount, 4000);
+                setStatusMessage(`Network error. Retrying in ${delay / 1000}s (${networkErrorRetryCount}/3)...`);
                 setTimeout(() => hls.startLoad(), delay);
+              } else if (!useProxy && (isHttps && isStreamHttp)) {
+                // Direct play blocked by mixed-content — switch to local proxy
+                console.warn('Direct play failed (mixed-content). Switching to /api/proxy...');
+                setStatusMessage('Switching to secure proxy route...');
+                networkErrorRetryCount = 0;
+                setUseProxy(true);
               } else if (useProxy) {
-                console.warn('Proxy request failed. Bypassing proxy and trying direct connection...');
-                setStatusMessage('Proxy failed (possibly blocked port). Trying direct stream...');
+                console.warn('Local proxy failed. Trying direct connection as last resort...');
+                setStatusMessage('Proxy unreachable. Attempting direct stream...');
+                networkErrorRetryCount = 0;
                 setUseProxy(false);
               } else {
-                setPlaybackError('Live stream network error or server connection refused. Make sure you are not behind a firewall or restricted network.');
+                setPlaybackError('Stream server unreachable. The channel may be offline or geo-blocked.');
                 setStreamActive(false);
                 setIsLoading(false);
               }
@@ -232,11 +250,15 @@ export default function VideoPlayer({ channel, onRefresh }: VideoPlayerProps) {
               }
               break;
             default:
-              if (useProxy) {
-                console.warn('Proxy request failed with other error. Bypassing proxy and trying direct connection...');
+              if (!useProxy && (isHttps && isStreamHttp)) {
+                console.warn('Fatal HLS error on direct play. Switching to /api/proxy...');
+                setStatusMessage('Routing stream through secure proxy...');
+                setUseProxy(true);
+              } else if (useProxy) {
+                console.warn('Proxy also failed. Trying direct as last resort...');
                 setUseProxy(false);
               } else {
-                setPlaybackError('Live server connection refused, stream offline, or blocked by browser security (HTTP stream on HTTPS page).');
+                setPlaybackError('Stream failed to load. The server may be offline or require authentication.');
                 setStreamActive(false);
                 setIsLoading(false);
               }
