@@ -39,17 +39,21 @@ async function startServer() {
     try {
       const activeUserAgent =
         customUa ||
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36';
+        'VLC/3.0.18 LibVLC/3.0.18';
+
+      const reqHeaders: Record<string, string> = {
+        'User-Agent': activeUserAgent,
+        'Accept': '*/*',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'Accept-Encoding': 'gzip, deflate, br',
+      };
+
+      if (customRef) {
+        reqHeaders['Referer'] = customRef;
+      }
 
       const response = await fetch(targetUrl, {
-        headers: {
-          'User-Agent': activeUserAgent,
-          'Referer': customRef || (new URL(targetUrl).origin + '/'),
-          'Origin': new URL(targetUrl).origin,
-          'Accept': 'application/x-mpegURL, application/vnd.apple.mpegurl, video/mp2t, */*;q=0.8',
-          'Accept-Language': 'en-US,en;q=0.9',
-          'Accept-Encoding': 'gzip, deflate, br',
-        }
+        headers: reqHeaders,
       });
 
       if (!response.ok && response.status !== 206) {

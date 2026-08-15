@@ -34,22 +34,22 @@ export const onRequest = async (context) => {
     return new Response('Invalid url parameter', { status: 400, headers: corsHeaders });
   }
 
-  // Build upstream request headers mimicking real browser / custom channel player
+  // Build upstream request headers mimicking VLC / custom channel player
   const activeUserAgent =
     customUa ||
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36';
+    'VLC/3.0.18 LibVLC/3.0.18';
 
   const upstreamHeaders = {
     'User-Agent': activeUserAgent,
-    'Accept': 'application/x-mpegURL, application/vnd.apple.mpegurl, video/mp2t, */*;q=0.8',
+    'Accept': '*/*',
     'Accept-Language': 'en-US,en;q=0.9',
     'Accept-Encoding': 'gzip, deflate, br',
-    'Referer': customRef || (parsedTarget.origin + '/'),
-    'Origin': parsedTarget.origin,
     'Connection': 'keep-alive',
-    'Cache-Control': 'no-cache',
-    'Pragma': 'no-cache',
   };
+
+  if (customRef) {
+    upstreamHeaders['Referer'] = customRef;
+  }
 
   // Forward Range header if present (needed for some .ts segment servers)
   const rangeHeader = request.headers.get('Range');

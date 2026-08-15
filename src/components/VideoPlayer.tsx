@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Play, Pause, Volume2, VolumeX, Settings, Maximize, RefreshCw, Radio, Server, Activity, ShieldAlert, AlertTriangle, ExternalLink } from 'lucide-react';
 import { Channel } from '../types';
 import Hls from 'hls.js';
+import mpegts from 'mpegts.js';
 import { triggerHaptic, HAPTIC_PATTERNS } from '../utils/haptic';
 
 interface VideoPlayerProps {
@@ -27,6 +28,7 @@ export default function VideoPlayer({ channel, onRefresh }: VideoPlayerProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const animationRef = useRef<number | null>(null);
   const hlsRef = useRef<Hls | null>(null);
+  const mpegtsRef = useRef<mpegts.Player | null>(null);
 
   const isHttps = typeof window !== 'undefined' && window.location.protocol === 'https:';
   const isStreamHttp = channel?.streamUrl?.startsWith('http://');
@@ -56,7 +58,7 @@ export default function VideoPlayer({ channel, onRefresh }: VideoPlayerProps) {
     };
   }, [isMuted, streamActive, playbackError]);
 
-  // Hls stream loader effect
+  // Stream loader effect (HLS + MPEG-TS with automatic fallback)
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !channel) return;
@@ -67,10 +69,14 @@ export default function VideoPlayer({ channel, onRefresh }: VideoPlayerProps) {
     setPlaybackError(null);
     setStatusMessage('Connecting to feed server...');
 
-    // Clean up older Hls instance
+    // Clean up older players
     if (hlsRef.current) {
       hlsRef.current.destroy();
       hlsRef.current = null;
+    }
+    if (mpegtsRef.current) {
+      mpegtsRef.current.destroy();
+      mpegtsRef.current = null;
     }
 
     const playVideo = () => {
@@ -98,14 +104,76 @@ export default function VideoPlayer({ channel, onRefresh }: VideoPlayerProps) {
         });
     };
 
-    // Proxy configuration — use local Cloudflare Pages /api/proxy (no external dependency)
+    // Proxy configuration — use local Cloudflare Pages /api/proxy
     const CLOUDFLARE_PAGES_PROXY = '/api/proxy?url=';
-    const userAgentParam = channel.userAgent ? `&ua=${encodeURIComponent(channel.userAgent)}` : '';
+    const effectiveUa = channel.userAgent || 'VLC/3.0.18 LibVLC/3.0.18';
+    const userAgentParam = `&ua=${encodeURIComponent(effectiveUa)}`;
     const referrerParam = channel.referrer ? `&ref=${encodeURIComponent(channel.referrer)}` : '';
 
-    const streamSource = useProxy
-      ? `${CLOUDFLARE_PAGES_PROXY}${encodeURIComponent(channel.streamUrl)}${userAgentParam}${referrerParam}`
-      : channel.streamUrl;
+    const buildProxyUrl = (targetUrl: string) => {
+      return useProxy
+        ? `${CLOUDFLARE_PAGES_PROXY}${encodeURIComponent(targetUrl)}${userAgentParam}${referrerParam}`
+        : targetUrl;
+    };
+
+    const streamSource = buildProxyUrl(channel.streamUrl);
+    const isDirectTs = channel.streamUrl.toLowerCase().endsWith('.ts') || channel.streamUrl.includes('.ts?');
+
+    // Function to load raw MPEG-TS stream using mpegts.js (VLC behavior)
+    const loadMpegTs = (tsUrl: string) => {
+      if (mpegts.isSupported()) {
+        if (hlsRef.current) {
+          hlsRef.current.destroy();
+          hlsRef.current = null;
+        }
+        if (mpegtsRef.current) {
+          mpegtsRef.current.destroy();
+          mpegtsRef.current = null;
+        }
+
+        setStatusMessage('Connecting via MPEG-TS engine...');
+        const player = mpegts.createPlayer({
+          type: 'mse',
+          isLive: true,
+          url: buildProxyUrl(tsUrl),
+        }, {
+          enableWorker: true,
+          lazyLoad: false,
+          liveBufferLatencyChasing: true,
+          autoCleanupSourceBuffer: true,
+        });
+
+        mpegtsRef.current = player;
+        player.attachMediaElement(video);
+        player.load();
+        player.play()
+          .then(() => {
+            setIsPlaying(true);
+            setStreamActive(true);
+            setIsLoading(false);
+            setStatusMessage('MPEG-TS Live stream active.');
+          })
+          .catch((e) => {
+            console.warn('mpegts play error:', e);
+          });
+
+        player.on(mpegts.Events.ERROR, (errType: string, errDetail: string) => {
+          console.warn('mpegts error:', errType, errDetail);
+          if (!useProxy && hasMixedContentRisk) {
+            setUseProxy(true);
+          } else {
+            setPlaybackError('Live stream connection failed or server offline.');
+            setIsLoading(false);
+          }
+        });
+        return true;
+      }
+      return false;
+    };
+
+    if (isDirectTs) {
+      if (loadMpegTs(channel.streamUrl)) return;
+    }
 
     if (Hls.isSupported()) {
       // World-class HLS configuration for zero buffering on low internet
@@ -113,51 +181,47 @@ export default function VideoPlayer({ channel, onRefresh }: VideoPlayerProps) {
         // Core performance settings
         enableWorker: true,
         lowLatencyMode: true,
-        backBufferLength: 30, // Reduced for faster startup
-        maxBufferLength: 60, // Optimal buffer for smooth playback
-        maxBufferSize: 15 * 1000 * 1000, // 15MB - reduced for low bandwidth
+        backBufferLength: 30,
+        maxBufferLength: 60,
+        maxBufferSize: 15 * 1000 * 1000,
         maxMaxBufferLength: 120,
         
         // Advanced Adaptive Bitrate (ABR) settings
-        abrEwmaFastLive: 3.0, // Fast adaptation to network changes
-        abrEwmaSlowLive: 9.0, // Stable quality selection
-        abrEwmaDefaultEstimate: 500000, // Start with 500kbps estimate
-        abrBandwidthFactor: 0.9, // Conservative bitrate selection
-        abrBandwidthUpFactor: 0.7, // Quick quality upgrades
-        abrBandwidthDownFactor: 0.5, // Fast quality downgrades
+        abrEwmaFastLive: 3.0,
+        abrEwmaSlowLive: 9.0,
+        abrEwmaDefaultEstimate: 500000,
+        abrBandwidthFactor: 0.9,
+        abrBandwidthUpFactor: 0.7,
+        abrBandwidthDownFactor: 0.5,
         
         // Low-latency streaming optimizations
-        liveSyncDuration: 3, // Target 3 seconds behind live
-        liveMaxLatencyDuration: 10, // Max 10 seconds latency
+        liveSyncDuration: 3,
+        liveMaxLatencyDuration: 10,
         liveSyncDurationCount: 3,
-        maxLiveSyncPlaybackRate: 1.0, // No speedup to avoid jank
+        maxLiveSyncPlaybackRate: 1.0,
         
         // Fragment loading optimization
-        maxFragLookUpTolerance: 0.2, // Precise fragment selection
-        manifestLoadingTimeOut: 15000, // 15s timeout
+        maxFragLookUpTolerance: 0.2,
+        manifestLoadingTimeOut: 15000,
         manifestLoadingMaxRetry: 4,
         levelLoadingTimeOut: 15000,
         levelLoadingMaxRetry: 4,
-        fragLoadingTimeOut: 20000, // 20s fragment timeout
-        fragLoadingMaxRetry: 6, // More retries for poor connections
-        fragLoadingRetryDelay: 1000, // Quick retry
+        fragLoadingTimeOut: 20000,
+        fragLoadingMaxRetry: 6,
+        fragLoadingRetryDelay: 1000,
         
         // Buffer management for zero buffering
-        maxBufferHole: 0.5, // Fill small gaps
-        highBufferWatchdogPeriod: 2, // Monitor buffer frequently
+        maxBufferHole: 0.5,
+        highBufferWatchdogPeriod: 2,
         
-        // Network optimization — send realistic browser headers or custom channel user agent
+        // Network optimization — send VLC or custom headers
         fetchSetup: (context, initParams) => {
           const headers = new Headers(initParams.headers || {});
-          const activeUserAgent =
-            channel.userAgent ||
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36';
-          headers.set('User-Agent', activeUserAgent);
+          headers.set('User-Agent', effectiveUa);
           if (channel.referrer) {
             headers.set('Referer', channel.referrer);
           }
-          // Accepted media types expected by HLS servers
-          headers.set('Accept', 'application/x-mpegURL, application/vnd.apple.mpegurl, video/mp2t, */*');
+          headers.set('Accept', '*/*');
           headers.set('Accept-Language', 'en-US,en;q=0.9');
           headers.set('Accept-Encoding', 'gzip, deflate, br');
           return {
@@ -169,9 +233,9 @@ export default function VideoPlayer({ channel, onRefresh }: VideoPlayerProps) {
         },
         
         // Progressive loading for instant start
-        startLevel: -1, // Auto-select starting quality
-        testBandwidth: true, // Test bandwidth before selection
-        startFragPrefetch: true, // Prefetch first fragment
+        startLevel: -1,
+        testBandwidth: true,
+        startFragPrefetch: true,
       });
       hlsRef.current = hls;
 
@@ -190,17 +254,14 @@ export default function VideoPlayer({ channel, onRefresh }: VideoPlayerProps) {
           const quality = level.height;
           const bitrate = Math.round(level.bitrate / 1000);
           console.log(`Quality switched to: ${quality}p @ ${bitrate}kbps`);
-          // Update UI if needed
         }
       });
 
-      // Monitor bandwidth changes
       hls.on(Hls.Events.BUFFER_CODECS, (event, data) => {
         console.log('Buffer codecs:', data);
       });
 
       hls.on(Hls.Events.FRAG_BUFFERED, (event, data) => {
-        // Compute approximate buffer state
         if (video.buffered && video.buffered.length > 0) {
           const duration = video.duration || 1;
           const bufferedEnd = video.buffered.end(video.buffered.length - 1);
@@ -216,14 +277,20 @@ export default function VideoPlayer({ channel, onRefresh }: VideoPlayerProps) {
           console.error('Hls.js fatal error:', data);
           switch (data.type) {
             case Hls.ErrorTypes.NETWORK_ERROR:
+              // Check if Xtream codes .m3u8 failed and can try direct .ts endpoint
+              if (channel.streamUrl.includes('/live/') && channel.streamUrl.endsWith('.m3u8')) {
+                const tsFallback = channel.streamUrl.replace(/\.m3u8$/, '.ts');
+                console.log('Attempting MPEG-TS direct fallback:', tsFallback);
+                if (loadMpegTs(tsFallback)) return;
+              }
+
               if (networkErrorRetryCount < 3) {
                 networkErrorRetryCount++;
                 const delay = Math.min(1000 * networkErrorRetryCount, 4000);
                 setStatusMessage(`Network error. Retrying in ${delay / 1000}s (${networkErrorRetryCount}/3)...`);
                 setTimeout(() => hls.startLoad(), delay);
-              } else if (!useProxy && (isHttps && isStreamHttp)) {
-                // Direct play blocked by mixed-content — switch to local proxy
-                console.warn('Direct play failed (mixed-content). Switching to /api/proxy...');
+              } else if (!useProxy && hasMixedContentRisk) {
+                console.warn('Direct play failed. Switching to /api/proxy...');
                 setStatusMessage('Switching to secure proxy route...');
                 networkErrorRetryCount = 0;
                 setUseProxy(true);
@@ -250,7 +317,11 @@ export default function VideoPlayer({ channel, onRefresh }: VideoPlayerProps) {
               }
               break;
             default:
-              if (!useProxy && (isHttps && isStreamHttp)) {
+              if (channel.streamUrl.includes('/live/') && channel.streamUrl.endsWith('.m3u8')) {
+                const tsFallback = channel.streamUrl.replace(/\.m3u8$/, '.ts');
+                if (loadMpegTs(tsFallback)) return;
+              }
+              if (!useProxy && hasMixedContentRisk) {
                 console.warn('Fatal HLS error on direct play. Switching to /api/proxy...');
                 setStatusMessage('Routing stream through secure proxy...');
                 setUseProxy(true);
@@ -265,17 +336,11 @@ export default function VideoPlayer({ channel, onRefresh }: VideoPlayerProps) {
               break;
           }
         } else {
-          // Non-fatal errors - adaptive quality handling
-          if (data.details === 'fragLoadError') {
-            console.warn('Fragment load error, HLS will retry with lower quality');
-          } else if (data.details === 'bufferStalledError') {
-            console.warn('Buffer stalled, HLS will recover');
-          } else if (data.details === 'bufferAppendError') {
-            console.warn('Buffer append error, HLS will handle');
-          } else if (data.details === 'manifestLoadError') {
-            console.warn('Manifest load error, HLS will retry');
-          } else {
-            console.warn('Hls.js non-fatal warning:', data.details || data.type);
+          // Non-fatal fragment error on Xtream codes: try fallback to direct .ts if fragment loading is blocked
+          if (data.details === 'fragLoadError' && channel.streamUrl.includes('/live/') && channel.streamUrl.endsWith('.m3u8')) {
+            const tsFallback = channel.streamUrl.replace(/\.m3u8$/, '.ts');
+            console.warn('Fragment load blocked, switching to direct MPEG-TS:', tsFallback);
+            if (loadMpegTs(tsFallback)) return;
           }
         }
       });
@@ -320,6 +385,10 @@ export default function VideoPlayer({ channel, onRefresh }: VideoPlayerProps) {
       if (hlsRef.current) {
         hlsRef.current.destroy();
         hlsRef.current = null;
+      }
+      if (mpegtsRef.current) {
+        mpegtsRef.current.destroy();
+        mpegtsRef.current = null;
       }
     };
   }, [channel?.streamUrl, channel?.id, useProxy]);
