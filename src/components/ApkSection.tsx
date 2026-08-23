@@ -173,7 +173,7 @@ export default function ApkSection({ onDownloadTrigger }: { onDownloadTrigger?: 
                 </a>
 
                 <a
-                  href="https://www.dropbox.com/scl/fi/lcjf06lcq03dlbvnrl4jl/Pro-TV-Plus.apk?rlkey=6nip42uztf7k9r119hbho4opr&st=1ml1uoyu&dl=1"
+                  href="https://www.dropbox.com/scl/fi/qpnkbk7mv0qqoe98xzjvr/Pro-TV-Plus.apk?rlkey=041bzkgs9eny4qcje1irbsbuq&st=s0d6pjp5&dl=1"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-4 py-2.5 rounded-lg bg-[#007ee5]/10 hover:bg-[#007ee5]/20 border border-[#007ee5]/20 text-[#007ee5] hover:text-blue-400 font-bold text-xs transition-all flex items-center gap-2 cursor-pointer"
