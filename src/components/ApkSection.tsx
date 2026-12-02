@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Download, Smartphone, Tv, Laptop, ChevronDown, CheckCircle, SmartphoneIcon, ShieldCheck, Heart, AlertCircle, Share2 } from 'lucide-react';
+import { Download, Copy, Check } from 'lucide-react';
 import { APK_DOWNLOAD_URL } from '../data';
 
 interface AppUpdateInfo {
@@ -10,402 +10,178 @@ interface AppUpdateInfo {
   releaseNotes?: string;
 }
 
+const QR_SVG_PATH =
+  'M0,0h1v1h-1zM1,0h1v1h-1zM2,0h1v1h-1zM3,0h1v1h-1zM4,0h1v1h-1zM5,0h1v1h-1zM6,0h1v1h-1zM8,0h1v1h-1zM10,0h1v1h-1zM14,0h1v1h-1zM15,0h1v1h-1zM17,0h1v1h-1zM18,0h1v1h-1zM19,0h1v1h-1zM22,0h1v1h-1zM23,0h1v1h-1zM24,0h1v1h-1zM25,0h1v1h-1zM26,0h1v1h-1zM27,0h1v1h-1zM28,0h1v1h-1zM0,1h1v1h-1zM6,1h1v1h-1zM8,1h1v1h-1zM9,1h1v1h-1zM13,1h1v1h-1zM14,1h1v1h-1zM15,1h1v1h-1zM16,1h1v1h-1zM18,1h1v1h-1zM19,1h1v1h-1zM20,1h1v1h-1zM22,1h1v1h-1zM28,1h1v1h-1zM0,2h1v1h-1zM2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM6,2h1v1h-1zM8,2h1v1h-1zM11,2h1v1h-1zM14,2h1v1h-1zM16,2h1v1h-1zM18,2h1v1h-1zM20,2h1v1h-1zM22,2h1v1h-1zM24,2h1v1h-1zM25,2h1v1h-1zM26,2h1v1h-1zM28,2h1v1h-1zM0,3h1v1h-1zM2,3h1v1h-1zM3,3h1v1h-1zM4,3h1v1h-1zM6,3h1v1h-1zM9,3h1v1h-1zM12,3h1v1h-1zM15,3h1v1h-1zM18,3h1v1h-1zM22,3h1v1h-1zM24,3h1v1h-1zM25,3h1v1h-1zM26,3h1v1h-1zM28,3h1v1h-1zM0,4h1v1h-1zM2,4h1v1h-1zM3,4h1v1h-1zM4,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM9,4h1v1h-1zM12,4h1v1h-1zM13,4h1v1h-1zM14,4h1v1h-1zM15,4h1v1h-1zM18,4h1v1h-1zM19,4h1v1h-1zM22,4h1v1h-1zM24,4h1v1h-1zM25,4h1v1h-1zM26,4h1v1h-1zM28,4h1v1h-1zM0,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h1v1h-1zM11,5h1v1h-1zM12,5h1v1h-1zM13,5h1v1h-1zM14,5h1v1h-1zM15,5h1v1h-1zM16,5h1v1h-1zM17,5h1v1h-1zM18,5h1v1h-1zM19,5h1v1h-1zM22,5h1v1h-1zM28,5h1v1h-1zM0,6h1v1h-1zM1,6h1v1h-1zM2,6h1v1h-1zM3,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM18,6h1v1h-1zM20,6h1v1h-1zM22,6h1v1h-1zM23,6h1v1h-1zM24,6h1v1h-1zM25,6h1v1h-1zM26,6h1v1h-1zM27,6h1v1h-1zM28,6h1v1h-1zM8,7h1v1h-1zM11,7h1v1h-1zM13,7h1v1h-1zM14,7h1v1h-1zM16,7h1v1h-1zM17,7h1v1h-1zM18,7h1v1h-1zM19,7h1v1h-1zM20,7h1v1h-1zM2,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM12,8h1v1h-1zM13,8h1v1h-1zM15,8h1v1h-1zM16,8h1v1h-1zM17,8h1v1h-1zM18,8h1v1h-1zM19,8h1v1h-1zM20,8h1v1h-1zM21,8h1v1h-1zM22,8h1v1h-1zM26,8h1v1h-1zM0,9h1v1h-1zM1,9h1v1h-1zM3,9h1v1h-1zM5,9h1v1h-1zM7,9h1v1h-1zM8,9h1v1h-1zM9,9h1v1h-1zM11,9h1v1h-1zM12,9h1v1h-1zM13,9h1v1h-1zM16,9h1v1h-1zM20,9h1v1h-1zM22,9h1v1h-1zM25,9h1v1h-1zM28,9h1v1h-1zM0,10h1v1h-1zM1,10h1v1h-1zM2,10h1v1h-1zM3,10h1v1h-1zM6,10h1v1h-1zM7,10h1v1h-1zM10,10h1v1h-1zM11,10h1v1h-1zM12,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM17,10h1v1h-1zM20,10h1v1h-1zM21,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM26,10h1v1h-1zM27,10h1v1h-1zM28,10h1v1h-1zM0,11h1v1h-1zM2,11h1v1h-1zM8,11h1v1h-1zM9,11h1v1h-1zM10,11h1v1h-1zM12,11h1v1h-1zM13,11h1v1h-1zM14,11h1v1h-1zM15,11h1v1h-1zM16,11h1v1h-1zM17,11h1v1h-1zM18,11h1v1h-1zM20,11h1v1h-1zM21,11h1v1h-1zM22,11h1v1h-1zM27,11h1v1h-1zM2,12h1v1h-1zM4,12h1v1h-1zM5,12h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM10,12h1v1h-1zM11,12h1v1h-1zM13,12h1v1h-1zM15,12h1v1h-1zM16,12h1v1h-1zM17,12h1v1h-1zM19,12h1v1h-1zM20,12h1v1h-1zM21,12h1v1h-1zM22,12h1v1h-1zM23,12h1v1h-1zM25,12h1v1h-1zM27,12h1v1h-1zM28,12h1v1h-1zM0,13h1v1h-1zM2,13h1v1h-1zM4,13h1v1h-1zM9,13h1v1h-1zM10,13h1v1h-1zM11,13h1v1h-1zM13,13h1v1h-1zM14,13h1v1h-1zM16,13h1v1h-1zM17,13h1v1h-1zM20,13h1v1h-1zM22,13h1v1h-1zM25,13h1v1h-1zM28,13h1v1h-1zM0,14h1v1h-1zM2,14h1v1h-1zM4,14h1v1h-1zM6,14h1v1h-1zM8,14h1v1h-1zM10,14h1v1h-1zM14,14h1v1h-1zM16,14h1v1h-1zM18,14h1v1h-1zM22,14h1v1h-1zM23,14h1v1h-1zM25,14h1v1h-1zM27,14h1v1h-1zM28,14h1v1h-1zM0,15h1v1h-1zM1,15h1v1h-1zM2,15h1v1h-1zM4,15h1v1h-1zM5,15h1v1h-1zM7,15h1v1h-1zM8,15h1v1h-1zM9,15h1v1h-1zM10,15h1v1h-1zM11,15h1v1h-1zM13,15h1v1h-1zM16,15h1v1h-1zM17,15h1v1h-1zM18,15h1v1h-1zM20,15h1v1h-1zM21,15h1v1h-1zM24,15h1v1h-1zM25,15h1v1h-1zM27,15h1v1h-1zM1,16h1v1h-1zM3,16h1v1h-1zM5,16h1v1h-1zM6,16h1v1h-1zM9,16h1v1h-1zM12,16h1v1h-1zM13,16h1v1h-1zM15,16h1v1h-1zM16,16h1v1h-1zM17,16h1v1h-1zM19,16h1v1h-1zM20,16h1v1h-1zM21,16h1v1h-1zM22,16h1v1h-1zM25,16h1v1h-1zM27,16h1v1h-1zM28,16h1v1h-1zM2,17h1v1h-1zM9,17h1v1h-1zM11,17h1v1h-1zM12,17h1v1h-1zM16,17h1v1h-1zM17,17h1v1h-1zM18,17h1v1h-1zM20,17h1v1h-1zM21,17h1v1h-1zM22,17h1v1h-1zM25,17h1v1h-1zM26,17h1v1h-1zM28,17h1v1h-1zM0,18h1v1h-1zM2,18h1v1h-1zM5,18h1v1h-1zM6,18h1v1h-1zM7,18h1v1h-1zM8,18h1v1h-1zM9,18h1v1h-1zM10,18h1v1h-1zM11,18h1v1h-1zM12,18h1v1h-1zM13,18h1v1h-1zM14,18h1v1h-1zM18,18h1v1h-1zM20,18h1v1h-1zM21,18h1v1h-1zM27,18h1v1h-1zM28,18h1v1h-1zM1,19h1v1h-1zM2,19h1v1h-1zM4,19h1v1h-1zM5,19h1v1h-1zM8,19h1v1h-1zM12,19h1v1h-1zM13,19h1v1h-1zM14,19h1v1h-1zM16,19h1v1h-1zM17,19h1v1h-1zM20,19h1v1h-1zM21,19h1v1h-1zM23,19h1v1h-1zM25,19h1v1h-1zM27,19h1v1h-1zM0,20h1v1h-1zM2,20h1v1h-1zM3,20h1v1h-1zM5,20h1v1h-1zM6,20h1v1h-1zM9,20h1v1h-1zM10,20h1v1h-1zM11,20h1v1h-1zM14,20h1v1h-1zM17,20h1v1h-1zM19,20h1v1h-1zM20,20h1v1h-1zM21,20h1v1h-1zM22,20h1v1h-1zM23,20h1v1h-1zM24,20h1v1h-1zM8,21h1v1h-1zM9,21h1v1h-1zM10,21h1v1h-1zM11,21h1v1h-1zM16,21h1v1h-1zM19,21h1v1h-1zM20,21h1v1h-1zM24,21h1v1h-1zM26,21h1v1h-1zM27,21h1v1h-1zM28,21h1v1h-1zM0,22h1v1h-1zM1,22h1v1h-1zM2,22h1v1h-1zM3,22h1v1h-1zM4,22h1v1h-1zM5,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM9,22h1v1h-1zM10,22h1v1h-1zM13,22h1v1h-1zM18,22h1v1h-1zM19,22h1v1h-1zM20,22h1v1h-1zM22,22h1v1h-1zM24,22h1v1h-1zM25,22h1v1h-1zM27,22h1v1h-1zM28,22h1v1h-1zM0,23h1v1h-1zM6,23h1v1h-1zM8,23h1v1h-1zM11,23h1v1h-1zM16,23h1v1h-1zM17,23h1v1h-1zM18,23h1v1h-1zM19,23h1v1h-1zM20,23h1v1h-1zM24,23h1v1h-1zM25,23h1v1h-1zM0,24h1v1h-1zM2,24h1v1h-1zM3,24h1v1h-1zM4,24h1v1h-1zM6,24h1v1h-1zM8,24h1v1h-1zM10,24h1v1h-1zM12,24h1v1h-1zM15,24h1v1h-1zM16,24h1v1h-1zM17,24h1v1h-1zM18,24h1v1h-1zM20,24h1v1h-1zM21,24h1v1h-1zM22,24h1v1h-1zM23,24h1v1h-1zM24,24h1v1h-1zM0,25h1v1h-1zM2,25h1v1h-1zM3,25h1v1h-1zM4,25h1v1h-1zM6,25h1v1h-1zM9,25h1v1h-1zM11,25h1v1h-1zM12,25h1v1h-1zM13,25h1v1h-1zM16,25h1v1h-1zM20,25h1v1h-1zM24,25h1v1h-1zM26,25h1v1h-1zM27,25h1v1h-1zM28,25h1v1h-1zM0,26h1v1h-1zM2,26h1v1h-1zM3,26h1v1h-1zM4,26h1v1h-1zM6,26h1v1h-1zM8,26h1v1h-1zM10,26h1v1h-1zM11,26h1v1h-1zM12,26h1v1h-1zM14,26h1v1h-1zM16,26h1v1h-1zM17,26h1v1h-1zM20,26h1v1h-1zM21,26h1v1h-1zM23,26h1v1h-1zM24,26h1v1h-1zM25,26h1v1h-1zM28,26h1v1h-1zM0,27h1v1h-1zM6,27h1v1h-1zM8,27h1v1h-1zM9,27h1v1h-1zM12,27h1v1h-1zM13,27h1v1h-1zM14,27h1v1h-1zM15,27h1v1h-1zM16,27h1v1h-1zM17,27h1v1h-1zM18,27h1v1h-1zM20,27h1v1h-1zM23,27h1v1h-1zM27,27h1v1h-1zM0,28h1v1h-1zM1,28h1v1h-1zM2,28h1v1h-1zM3,28h1v1h-1zM4,28h1v1h-1zM5,28h1v1h-1zM6,28h1v1h-1zM8,28h1v1h-1zM10,28h1v1h-1zM11,28h1v1h-1zM14,28h1v1h-1zM16,28h1v1h-1zM17,28h1v1h-1zM19,28h1v1h-1zM20,28h1v1h-1zM21,28h1v1h-1zM22,28h1v1h-1zM24,28h1v1h-1zM25,28h1v1h-1zM27,28h1v1h-1zM28,28h1v1h-1z';
+
 export default function ApkSection({ onDownloadTrigger }: { onDownloadTrigger?: () => void }) {
-  const [downloading, setDownloading] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [activeStepTab, setActiveStepTab] = useState<'mobile' | 'tv' | 'pc'>('mobile');
   const [copiedLink, setCopiedLink] = useState(false);
   const [updateInfo, setUpdateInfo] = useState<AppUpdateInfo | null>(null);
 
   useEffect(() => {
     fetch('/api/app-update')
-      .then(res => {
-        if (!res.ok) {
-          throw new Error(`Server returned status ${res.status}`);
-        }
-        return res.json();
-      })
+      .then(res => (res.ok ? res.json() : null))
       .then(data => {
-        if (data && data.versionName) {
-          setUpdateInfo(data);
-        }
+        if (data?.versionName) setUpdateInfo(data);
       })
-      .catch(err => {
-        console.error('Failed to fetch background update JSON:', err);
-      });
+      .catch(() => {});
   }, []);
 
-  const isAndroid = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
-  const activeApkUrl = updateInfo?.apkUrl || APK_DOWNLOAD_URL;
+  const activeApkUrl =
+    updateInfo?.apkUrl && !updateInfo.apkUrl.includes('github.com/shakilemon73/my-m3u-playlist')
+      ? updateInfo.apkUrl
+      : APK_DOWNLOAD_URL;
 
-  const triggerDownload = (e: React.MouseEvent) => {
+  const handleDownload = (e: React.MouseEvent) => {
     e.preventDefault();
     if (onDownloadTrigger) {
       onDownloadTrigger();
       return;
     }
-    // We let the native download trigger immediately, but we also run our beautiful progress simulator!
-    setDownloading(true);
-    setProgress(0);
-    
-    // Execute real browser download trigger pointing to dynamic JSON apkUrl
-    try {
-      const link = document.createElement('a');
-      link.href = activeApkUrl;
-      link.setAttribute('download', 'app-release.apk');
-      link.target = '_blank';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch (err) {
-      window.open(activeApkUrl, '_blank');
-    }
-    
-    const interval = setInterval(() => {
-      setProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setTimeout(() => setDownloading(false), 2000);
-          return 100;
-        }
-        const step = Math.floor(Math.random() * 15) + 5;
-        return Math.min(100, prev + step);
-      });
-    }, 150);
+    const a = document.createElement('a');
+    a.href = '/api/download-apk';
+    a.setAttribute('download', 'Pro-TV-Plus.apk');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   };
 
   const copyShareLink = () => {
     navigator.clipboard.writeText(activeApkUrl);
     setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
+    setTimeout(() => setCopiedLink(false), 1800);
   };
 
   return (
-    <div id="download-panel" className="bg-transparent">
-      
-      {/* Background visual element */}
-      <div className="absolute top-0 left-0 w-96 h-96 bg-primary-red/5 rounded-full blur-[100px] -z-10" />
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        
-        {/* Left Side: Features and Download Trigger */}
-        <div className="lg:col-span-7 space-y-6">
-          
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 bg-primary-red/10 text-primary-red border border-primary-red/25 px-3 py-1 rounded-full text-xs font-bold font-display uppercase tracking-widest">
-              <ShieldCheck size={14} />
-              Verified APK Mirror
-            </div>
-            <h2 className="text-3xl md:text-4xl font-black font-display text-white tracking-tight leading-none">
-              Pro Tv Plus for Android
-            </h2>
-            <p className="text-sm text-neutral-400 font-sans max-w-lg leading-relaxed">
-              Experience flawless live streaming on your mobile phone, tablet, and Android TV device. Zero ads, zero latency, and pure entertainment.
-            </p>
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div className="lg:col-span-7 space-y-6">
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="px-3 py-1 rounded-full bg-white/8 text-xs font-semibold text-white">
+              {updateInfo?.versionName ? `Android & TV · v${updateInfo.versionName}` : 'Android & Google TV'}
+            </span>
+            <span className="font-mono text-xs text-zinc-500">
+              {updateInfo?.versionCode ? `Build ${updateInfo.versionCode} · Android 6.0+` : 'Android 6.0+ · Fire OS'}
+            </span>
           </div>
-
-          {/* Features Highlights */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="flex items-start gap-3 bg-neutral-900/60 p-3 rounded-xl border border-neutral-800/40">
-              <CheckCircle className="text-primary-red shrink-0 mt-0.5" size={16} />
-              <div>
-                <p className="text-xs font-bold text-white">500+ Premium Channels</p>
-                <p className="text-[11px] text-neutral-400">Sports, Bangla, News, Kids & Drama</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 bg-neutral-900/60 p-3 rounded-xl border border-neutral-800/40">
-              <CheckCircle className="text-[#00a2fd] shrink-0 mt-0.5" size={16} />
-              <div>
-                <p className="text-xs font-bold text-white">TV-Friendly UI</p>
-                <p className="text-[11px] text-neutral-400">Optimized fully for D-Pad controllers</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 bg-neutral-900/60 p-3 rounded-xl border border-neutral-800/40">
-              <CheckCircle className="text-[#00a2fd] shrink-0 mt-0.5" size={16} />
-              <div>
-                <p className="text-xs font-bold text-white">Direct M3U Import</p>
-                <p className="text-[11px] text-neutral-400">Easily inject custom playlist indexes</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 bg-neutral-900/60 p-3 rounded-xl border border-neutral-800/40">
-              <CheckCircle className="text-primary-red shrink-0 mt-0.5" size={16} />
-              <div>
-                <p className="text-xs font-bold text-white">Ad-Block Core</p>
-                <p className="text-[11px] text-neutral-400">Stream with no popups or banner blocks</p>
-              </div>
-            </div>
-          </div>
-
-            {/* Download triggers */}
-          <div className="space-y-4 pt-3">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-              <button
-                onClick={triggerDownload}
-                className="px-8 py-4 rounded-xl bg-primary-red hover:bg-primary-red/90 text-white font-bold text-base transition-all flex items-center justify-center gap-3 shadow-lg shadow-primary-red/20 active:scale-95 text-center cursor-pointer font-display uppercase tracking-wider"
-              >
-                <Download size={20} className={downloading ? "animate-bounce" : ""} />
-                Secure Download (GitHub)
-              </button>
-
-              <button
-                onClick={copyShareLink}
-                className="px-6 py-4 rounded-xl bg-[#131313] border border-neutral-800 hover:border-neutral-700 text-neutral-300 hover:text-white transition-all flex items-center justify-center gap-2 font-semibold text-sm cursor-pointer"
-              >
-                <Share2 size={16} />
-                {copiedLink ? 'Copied URL!' : 'Share Download Link'}
-              </button>
-            </div>
-
-            {/* Alternative Mirrors */}
-            <div className="space-y-2 pt-2 border-t border-neutral-900/60">
-              <p className="text-[10px] font-mono font-bold text-neutral-500 uppercase tracking-widest">
-                Alternative Mirrors & Direct Redirections:
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <a
-                  href="https://drive.google.com/file/d/1Rmrhr5wK5AB970y1cDXhRwGgZLnQleNC/view?usp=drive_link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-2.5 rounded-lg bg-[#34a853]/10 hover:bg-[#34a853]/20 border border-[#34a853]/20 text-[#34a853] hover:text-green-400 font-bold text-xs transition-all flex items-center gap-2 cursor-pointer"
-                >
-                  <Download size={14} />
-                  Google Drive Mirror
-                </a>
-
-                <a
-                  href="https://www.dropbox.com/scl/fi/qpnkbk7mv0qqoe98xzjvr/Pro-TV-Plus.apk?rlkey=041bzkgs9eny4qcje1irbsbuq&st=s0d6pjp5&dl=1"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-2.5 rounded-lg bg-[#007ee5]/10 hover:bg-[#007ee5]/20 border border-[#007ee5]/20 text-[#007ee5] hover:text-blue-400 font-bold text-xs transition-all flex items-center gap-2 cursor-pointer"
-                >
-                  <Download size={14} />
-                  Dropbox Direct Mirror
-                </a>
-
-                <a
-                  href="https://storage.to/lt4gxqlNq"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-2.5 rounded-lg bg-[#00a2fd]/10 hover:bg-[#00a2fd]/20 border border-[#00a2fd]/20 text-[#00a2fd] hover:text-blue-300 font-bold text-xs transition-all flex items-center gap-2 cursor-pointer"
-                >
-                  <Download size={14} />
-                  Storage.to Redirect
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* Android Special Unknown App installation Instruction block */}
-          {isAndroid && (
-            <div className="bg-amber-500/10 border border-amber-500/20 text-amber-400 p-4 rounded-xl text-xs space-y-1.5 max-w-lg">
-              <p className="font-bold flex items-center gap-1.5 text-[13px]">
-                <Smartphone size={14} className="animate-pulse text-amber-400" />
-                Enable "Install Unknown Apps" Permission:
-              </p>
-              <p className="text-neutral-300 font-sans leading-relaxed">
-                Android devices require permission to install APK packages directly from web browsers. Before launching, go to <strong>Settings &gt; Apps &gt; Special App Access &gt; Install unknown apps</strong> (or search for it in Settings), select your browser (e.g., Chrome or Firefox), and toggle on <strong>"Allow from this source"</strong>.
-              </p>
-            </div>
-          )}
-
-          {/* Dynamic Version Check & Changelog Block */}
-          {updateInfo && (
-            <div className="bg-[#101015]/90 border border-neutral-800/80 p-4 rounded-xl max-w-lg space-y-3 font-sans">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono bg-green-500/15 text-green-400 px-2 py-0.5 rounded font-bold uppercase tracking-wider">
-                    Latest Version
-                  </span>
-                  <span className="text-sm font-bold text-white font-mono">
-                    v{updateInfo.versionName}
-                  </span>
-                </div>
-                <span className="text-[11px] text-neutral-500 font-mono">
-                  Build Code: {updateInfo.versionCode}
-                </span>
-              </div>
-              
-              <div className="space-y-1.5">
-                <p className="text-xs font-semibold text-neutral-300 uppercase tracking-wider font-display">Changelog & Updates:</p>
-                <div className="text-neutral-400 text-[11px] leading-relaxed space-y-1 bg-neutral-900/60 p-2.5 rounded-lg border border-neutral-800/40 max-h-32 overflow-y-auto scrollbar-thin">
-                  {(updateInfo.changelog || updateInfo.releaseNotes || '').split('\n').map((line, i) => {
-                    const cleanLine = line.replace(/^[•\s\-\*]+/, '').trim();
-                    if (!cleanLine) return null;
-                    return (
-                      <p key={i} className="flex items-start gap-1.5">
-                        <span className="text-[#00a2fd] font-bold shrink-0">•</span>
-                        <span>{cleanLine}</span>
-                      </p>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Download Simulator HUD */}
-          {downloading && (
-            <div className="bg-[#0d0d0d] p-4 rounded-xl border border-neutral-800 space-y-2 max-w-lg">
-              <div className="flex justify-between text-xs font-mono">
-                <span className="text-[#00a2fd] flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-ping"></span>
-                  Piping APK update from Secure CDN...
-                </span>
-                <span className="text-white font-bold">{progress}%</span>
-              </div>
-              <div className="w-full h-1.5 bg-neutral-900 rounded-full overflow-hidden">
-                <div 
-                  className="h-full bg-gradient-to-r from-primary-red to-[#00a2fd] transition-all duration-150 rounded-full"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-              <p className="text-[10px] text-neutral-500 font-mono">
-                Saving to device (Estimated size: ~18.4 MB)
-              </p>
-            </div>
-          )}
-
-          <div className="flex items-center gap-2 text-xs text-neutral-500 font-sans">
-            <AlertCircle size={14} className="text-neutral-600 shrink-0" />
-            <span>Works on Android 6.0+, Fire OS, Google TV, and Android TV Emulator</span>
-          </div>
-
-        </div>
-
-        {/* Right Side: QR Code scan paired with interactive device helper tab */}
-        <div className="lg:col-span-5 flex flex-col items-center bg-[#0d0d0d]/90 p-6 rounded-2xl border border-neutral-800/80">
-          
-          {/* Vector-constructed elegant QR Code */}
-          <div className="bg-white p-4 rounded-xl shadow-lg mb-4 hover:scale-105 transition-transform duration-300 relative group">
-            <svg className="w-36 h-36 text-black" viewBox="0 0 100 100" fill="currentColor">
-              {/* Outer frame anchors */}
-              <rect x="0" y="0" width="30" height="30" />
-              <rect x="3" y="3" width="24" height="24" fill="white" />
-              <rect x="9" y="9" width="12" height="12" />
-
-              <rect x="70" y="0" width="30" height="30" />
-              <rect x="73" y="3" width="24" height="24" fill="white" />
-              <rect x="79" y="9" width="12" height="12" />
-
-              <rect x="0" y="70" width="30" height="30" />
-              <rect x="3" y="73" width="24" height="24" fill="white" />
-              <rect x="9" y="79" width="12" height="12" />
-
-              {/* Simulated QR blocks data layout */}
-              <rect x="35" y="5" width="6" height="6" />
-              <rect x="45" y="12" width="6" height="12" />
-              <rect x="55" y="2" width="10" height="6" />
-              <rect x="35" y="22" width="12" height="6" />
-              <rect x="50" y="22" width="14" height="6" />
-
-              <rect x="5" y="35" width="12" height="6" />
-              <rect x="22" y="35" width="18" height="6" />
-              <rect x="45" y="35" width="6" height="18" />
-              <rect x="55" y="35" width="12" height="12" />
-              <rect x="72" y="35" width="18" height="6" />
-
-              <rect x="10" y="45" width="6" height="12" />
-              <rect x="25" y="45" width="12" height="6" />
-              <rect x="70" y="45" width="6" height="18" />
-              <rect x="82" y="45" width="12" height="6" />
-
-              <rect x="5" y="60" width="18" height="6" />
-              <rect x="35" y="60" width="6" height="6" />
-              <rect x="45" y="58" width="12" height="12" />
-              <rect x="62" y="60" width="18" height="6" />
-
-              <rect x="35" y="75" width="18" height="6" />
-              <rect x="58" y="75" width="6" height="12" />
-              <rect x="70" y="75" width="12" height="6" />
-              <rect x="88" y="75" width="6" height="18" />
-
-              <rect x="35" y="88" width="6" height="6" />
-              <rect x="45" y="85" width="18" height="6" />
-              <rect x="70" y="88" width="12" height="6" />
-            </svg>
-            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/80 rounded-xl transition-all p-3 text-center">
-              <span className="text-[10px] font-bold text-[#00a2fd] uppercase font-mono">
-                Scan on Android Camera to Download instantly
-              </span>
-            </div>
-          </div>
-
-          <p className="text-[10px] text-neutral-500 font-mono tracking-wider text-center mb-6">
-            SCAN CODE FOR FAST DEVICE SYNC
+          <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight text-[#f5f5f7]">
+            Native experience on Android &amp; Smart TV.
+          </h2>
+          <p className="text-sm text-zinc-400 max-w-xl leading-relaxed">
+            Install the lightweight official APK on your phone, tablet, Google TV, or Amazon Fire TV Stick for instant channel zapping, D-Pad remote support, and zero intrusive banner ads.
           </p>
-
-          {/* Quick installation steps */}
-          <div className="w-full space-y-4">
-            
-            {/* Steps select tab */}
-            <div className="flex border-b border-neutral-800/80">
-              <button
-                onClick={() => setActiveStepTab('mobile')}
-                className={`flex-1 pb-2 text-xs font-bold font-display uppercase tracking-wider text-center transition-all ${
-                  activeStepTab === 'mobile'
-                    ? 'border-b-2 border-primary-red text-white'
-                    : 'text-neutral-500 hover:text-neutral-300'
-                }`}
-              >
-                Mobile Phone
-              </button>
-              <button
-                onClick={() => setActiveStepTab('tv')}
-                className={`flex-1 pb-2 text-xs font-bold font-display uppercase tracking-wider text-center transition-all ${
-                  activeStepTab === 'tv'
-                    ? 'border-b-2 border-[#00a2fd] text-white'
-                    : 'text-neutral-500 hover:text-neutral-300'
-                }`}
-              >
-                Smart TV
-              </button>
-              <button
-                onClick={() => setActiveStepTab('pc')}
-                className={`flex-1 pb-2 text-xs font-bold font-display uppercase tracking-wider text-center transition-all ${
-                  activeStepTab === 'pc'
-                    ? 'border-b-2 border-primary-red text-white'
-                    : 'text-neutral-500 hover:text-neutral-300'
-                }`}
-              >
-                PC Player
-              </button>
-            </div>
-
-            {/* Steps text contents */}
-            <div className="space-y-3 pt-1 text-xs leading-relaxed">
-              {activeStepTab === 'mobile' && (
-                <ul className="space-y-2.5 text-neutral-300 list-decimal pl-4">
-                  <li>Click the **Direct Download APK** button on your mobile device.</li>
-                  <li>Before launching, open Android **Settings &gt; Security**.</li>
-                  <li>Enable the **Allow Installation from Unknown Sources** toggle.</li>
-                  <li>Open the file download folder and run the **Pro Tv Plus** installer package.</li>
-                </ul>
-              )}
-
-              {activeStepTab === 'tv' && (
-                <ul className="space-y-2.5 text-neutral-300 list-decimal pl-4">
-                  <li>Install the official **Downloader** app from your Smart TV Play Store / Amazon Appstore.</li>
-                  <li>Open Downloader, enter the following shortcode or URL: <code className="text-[#00a2fd] bg-neutral-900 px-1 py-0.5 rounded font-mono text-[10px]">protvplus.site</code></li>
-                  <li>The APK file will instantly fetch from GitHub releases and prepare for TV setup.</li>
-                  <li>Click Install and launch with your default TV remote controller.</li>
-                </ul>
-              )}
-
-              {activeStepTab === 'pc' && (
-                <ul className="space-y-2.5 text-neutral-300 list-decimal pl-4">
-                  <li>No emulator needed! You can use our **Interactive M3U IPTV Builder** section directly above.</li>
-                  <li>Simply load the preloaded channels list or paste custom streaming files.</li>
-                  <li>Stream media instantly in native HD with absolute browser sandboxing.</li>
-                </ul>
-              )}
-            </div>
-
-          </div>
-
         </div>
 
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {[
+            ['Remote-First TV UI', 'Built specifically for D-Pad navigation on big-screen televisions.'],
+            ['Custom Playlist Sync', 'Import personal M3U URLs and EPG guides in seconds.'],
+            ['Clean & Lightweight', 'Compact ~18 MB package with zero login walls or pop-ups.'],
+            ['Hardware Decoding', 'Smooth 60fps sports playback using native MediaCodec.']
+          ].map(([title, desc]) => (
+            <div key={title} className="p-3.5 rounded-xl bg-white/3 border border-white/7">
+              <strong className="block text-xs font-semibold text-white">{title}</strong>
+              <span className="block text-xs text-zinc-400 mt-1 leading-relaxed">{desc}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <a
+            href="https://www.dropbox.com/scl/fi/qpnkbk7mv0qqoe98xzjvr/Pro-TV-Plus.apk?rlkey=041bzkgs9eny4qcje1irbsbuq&st=s0d6pjp5&dl=1"
+            className="h-11 px-5 rounded-full bg-[#f5f5f7] hover:bg-white text-zinc-950 text-sm font-semibold inline-flex items-center gap-2 transition"
+          >
+            <Download size={16} />
+            Direct APK (Dropbox)
+          </a>
+          <a
+            href="https://drive.google.com/file/d/1Rmrhr5wK5AB970y1cDXhRwGgZLnQleNC/view?usp=drive_link"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="h-11 px-5 rounded-full bg-white/8 hover:bg-white/13 border border-white/12 text-white text-sm font-semibold inline-flex items-center gap-2 transition"
+          >
+            <Download size={15} />
+            Google Drive Mirror
+          </a>
+          <a
+            href="https://storage.to/lt4gxqlNq"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="h-11 px-5 rounded-full bg-white/8 hover:bg-white/13 border border-white/12 text-white text-sm font-semibold inline-flex items-center gap-2 transition"
+          >
+            Storage.to Mirror
+          </a>
+          <button
+            type="button"
+            onClick={copyShareLink}
+            className="h-11 px-4 rounded-full border border-white/8 hover:bg-white/5 text-zinc-300 hover:text-white text-sm font-medium inline-flex items-center gap-2 transition"
+          >
+            {copiedLink ? <Check size={15} /> : <Copy size={15} />}
+            {copiedLink ? 'Copied' : 'Copy Link'}
+          </button>
+        </div>
       </div>
 
+      <div className="lg:col-span-5 space-y-4">
+        <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-[#09090b] border border-white/7">
+          <div className="p-2 rounded-xl bg-white shrink-0 shadow-lg">
+            <svg viewBox="-3 -3 35 35" width="132" height="132" shapeRendering="crispEdges" role="img" aria-label="QR code to download Pro TV+ APK">
+              <rect x="-3" y="-3" width="35" height="35" fill="#ffffff" rx="2" />
+              <path fill="#09090b" d={QR_SVG_PATH} />
+            </svg>
+          </div>
+          <div className="text-center sm:text-left">
+            <strong className="block text-sm font-semibold text-white">Scan to install on Android</strong>
+            <span className="block text-xs text-zinc-400 mt-1 leading-relaxed">
+              Point your phone camera at the QR code to download <code className="text-white font-mono">Pro-TV-Plus.apk</code> directly.
+            </span>
+          </div>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-[#09090b] border border-white/7 space-y-4">
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#111114] border border-white/7">
+            {(
+              [
+                ['mobile', 'Android Phone'],
+                ['tv', 'Google TV'],
+                ['pc', 'Desktop']
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveStepTab(id)}
+                className={`h-8 rounded-lg text-xs font-medium transition ${
+                  activeStepTab === id ? 'bg-[#202027] text-white font-semibold' : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {activeStepTab === 'mobile' && (
+            <ol className="list-decimal pl-4 space-y-2 text-xs text-zinc-400 leading-relaxed">
+              <li>Tap <strong className="text-white">Download Official APK</strong> or scan the QR code above.</li>
+              <li>If prompted, open <strong className="text-white">Settings → Install unknown apps</strong> and allow your browser.</li>
+              <li>Open <code className="text-white font-mono">Pro-TV-Plus.apk</code> and tap <strong className="text-white">Install</strong>.</li>
+            </ol>
+          )}
+          {activeStepTab === 'tv' && (
+            <ol className="list-decimal pl-4 space-y-2 text-xs text-zinc-400 leading-relaxed">
+              <li>Install <strong className="text-white">Downloader</strong> from Google Play or Amazon Appstore on your TV.</li>
+              <li>Enter <code className="text-white font-mono">protvplus.online</code> to fetch the TV-ready APK.</li>
+              <li>Install and navigate channels effortlessly with your TV remote D-Pad.</li>
+            </ol>
+          )}
+          {activeStepTab === 'pc' && (
+            <ol className="list-decimal pl-4 space-y-2 text-xs text-zinc-400 leading-relaxed">
+              <li>Stream directly in the <strong className="text-white">Live Studio</strong> at the top of this page.</li>
+              <li>Load any custom M3U playlist locally in the <strong className="text-white">M3U Studio</strong> section.</li>
+            </ol>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

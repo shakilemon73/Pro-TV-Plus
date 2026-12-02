@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, Radio, Play, Flame, Tv, RefreshCw, Zap, ShieldCheck } from 'lucide-react';
+import { Search, Tv } from 'lucide-react';
 import { Channel } from '../types';
 import { triggerHaptic, HAPTIC_PATTERNS } from '../utils/haptic';
 
@@ -11,9 +11,9 @@ interface EPGScheduleProps {
   onCategoryChange?: (category: string) => void;
 }
 
-export default function EPGSchedule({ 
-  channels, 
-  selectedChannelId, 
+export default function EPGSchedule({
+  channels,
+  selectedChannelId,
   onSelectChannel,
   activeCategory: controlledCategory,
   onCategoryChange
@@ -24,188 +24,135 @@ export default function EPGSchedule({
 
   const activeCategory = controlledCategory !== undefined ? controlledCategory : localCategory;
   const setActiveCategory = (cat: string) => {
-    if (onCategoryChange) {
-      onCategoryChange(cat);
-    } else {
-      setLocalCategory(cat);
-    }
+    if (onCategoryChange) onCategoryChange(cat);
+    else setLocalCategory(cat);
   };
 
   const categories = ['All', 'Sports', 'Bangla', 'Hindi/Urdu', 'News', 'Movies', 'Kids'];
 
+  const matchesCategory = (channel: Channel, cat: string) => {
+    if (cat === 'All') return true;
+    const c = channel.category.toLowerCase();
+    const target = cat.toLowerCase();
+    if (target === 'sports') return c === 'sports' || c === 'cricket';
+    return c === target;
+  };
+
   const filteredChannels = channels.filter(channel => {
-    const matchesSearch = channel.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          channel.nowPlaying.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = 
-      activeCategory === 'All' || 
-      channel.category.toLowerCase() === activeCategory.toLowerCase() ||
-      (activeCategory.toLowerCase() === 'sports' && (channel.category.toLowerCase() === 'cricket' || channel.category.toLowerCase() === 'sports'));
-    return matchesSearch && matchesCategory;
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      channel.name.toLowerCase().includes(q) ||
+      channel.nowPlaying.toLowerCase().includes(q);
+    return matchesSearch && matchesCategory(channel, activeCategory);
   });
 
   return (
-    <div className="bg-transparent space-y-6">
-      
-      {/* Category Tabs & Live Search Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        
-        {/* Navigation Tabs */}
-        <div className="flex overflow-x-auto max-w-full gap-1.5 bg-[#09090c] p-1.5 rounded-xl border border-neutral-800/80 self-stretch lg:self-start whitespace-nowrap scrollbar-thin select-none">
-          {categories.map((cat) => {
-            const count = cat === 'All' 
-              ? channels.length 
-              : channels.filter(c => 
-                  c.category.toLowerCase() === cat.toLowerCase() ||
-                  (cat.toLowerCase() === 'sports' && (c.category.toLowerCase() === 'cricket' || c.category.toLowerCase() === 'sports'))
-                ).length;
-            
+    <div className="space-y-5">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          {categories.map(cat => {
+            const count = channels.filter(c => matchesCategory(c, cat)).length;
+            const isActive = activeCategory === cat;
             return (
               <button
                 key={cat}
+                type="button"
                 onClick={() => {
                   triggerHaptic(HAPTIC_PATTERNS.softClick);
                   setActiveCategory(cat);
                 }}
-                className={`px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-bold uppercase transition-all tracking-wider shrink-0 whitespace-nowrap flex items-center gap-1.5 ${
-                  activeCategory === cat
-                    ? 'bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-lg shadow-orange-500/20'
-                    : 'text-neutral-400 hover:text-white hover:bg-neutral-900/60'
+                className={`h-8 px-3.5 rounded-full text-xs font-medium whitespace-nowrap transition ${
+                  isActive
+                    ? 'bg-[#f5f5f7] text-zinc-950 font-semibold'
+                    : 'bg-white/5 text-zinc-400 hover:text-white hover:bg-white/10'
                 }`}
               >
-                <span>{cat}</span>
-                <span className={`text-[9px] px-1.5 py-0.2 rounded-full font-mono ${
-                  activeCategory === cat ? 'bg-black/30 text-white' : 'bg-neutral-800 text-neutral-500'
-                }`}>
-                  {count}
-                </span>
+                {cat} ({count})
               </button>
             );
           })}
         </div>
 
-        {/* Search Input Bar */}
-        <div className="relative w-full lg:w-80">
-          <Search className="absolute left-3.5 top-3 text-neutral-500" size={15} />
+        <div className="relative w-full lg:w-72">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={14} />
           <input
-            type="text"
+            type="search"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search channels, live cricket, sports..."
-            className="w-full bg-[#050508] border border-neutral-800/80 focus:border-orange-500 rounded-xl py-2.5 pl-10 pr-4 text-xs text-neutral-200 placeholder-neutral-500 focus:outline-none transition-all focus:ring-1 focus:ring-orange-500/50 font-mono"
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Search channel or show…"
+            className="w-full h-9 rounded-full bg-[#111114] border border-white/8 focus:border-white/25 pl-9 pr-4 text-xs text-white placeholder-zinc-500 focus:outline-none transition"
           />
         </div>
       </div>
 
-      {/* Grid listing */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-4 max-h-[550px] overflow-y-auto pr-1">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
         {filteredChannels.length > 0 ? (
-          filteredChannels.map((chan) => {
+          filteredChannels.map(chan => {
             const isSelected = chan.id === selectedChannelId;
             return (
-              <div
+              <article
                 key={chan.id}
                 onClick={() => {
                   triggerHaptic(HAPTIC_PATTERNS.mediumClick);
                   onSelectChannel(chan);
                 }}
-                className={`group relative p-4 rounded-xl border transition-all duration-300 cursor-pointer flex flex-col justify-between ${
+                className={`p-4 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between gap-3.5 ${
                   isSelected
-                    ? 'bg-[#14141c] border-orange-500 shadow-xl shadow-orange-500/10'
-                    : 'bg-[#08080c]/80 border-neutral-900/90 hover:border-neutral-800 hover:bg-[#0d0d12]'
+                    ? 'bg-[#17171c] border-white/35'
+                    : 'bg-[#111114] border-white/7 hover:bg-[#17171c] hover:border-white/14 hover:-translate-y-0.5'
                 }`}
               >
-                {/* Channel Meta Row */}
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <div className="flex items-center gap-3 overflow-hidden">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     {failedLogos[chan.id] ? (
-                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#181822] to-[#0f0f15] flex flex-col items-center justify-center text-[10px] font-black text-orange-500 border border-neutral-800 shrink-0 shadow-inner group-hover:scale-105 transition-all duration-300 select-none">
-                        <Tv size={14} className="mb-0.5 text-orange-400" />
-                        <span>
-                          {chan.name
-                            .split(' ')
-                            .map((w) => w[0])
-                            .join('')
-                            .slice(0, 2)
-                            .toUpperCase()}
-                        </span>
+                      <div className="w-10 h-10 rounded-xl bg-[#070709] border border-white/8 flex items-center justify-center text-xs font-bold text-zinc-400 shrink-0">
+                        {chan.name.slice(0, 2).toUpperCase()}
                       </div>
                     ) : (
                       <img
                         src={chan.logoUrl}
-                        alt={chan.name}
-                        className="w-12 h-12 rounded-xl object-contain p-1.5 bg-black border border-neutral-800 shrink-0 shadow-inner group-hover:scale-105 transition-transform duration-300"
-                        onError={() => {
-                          setFailedLogos((prev) => ({ ...prev, [chan.id]: true }));
-                        }}
+                        alt=""
+                        className="w-10 h-10 rounded-xl object-contain p-1.5 bg-[#070709] border border-white/8 shrink-0"
+                        onError={() => setFailedLogos(prev => ({ ...prev, [chan.id]: true }))}
                       />
                     )}
-                    <div className="overflow-hidden">
-                      <h4 className="text-sm font-bold text-white group-hover:text-orange-400 transition-all truncate font-display">
-                        {chan.name}
-                      </h4>
-                      <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="text-[9px] font-mono font-semibold text-orange-400 bg-orange-500/10 px-1.5 py-0.5 rounded border border-orange-500/20 uppercase tracking-wider">
-                          {chan.category}
-                        </span>
-                        <span className="text-[9px] font-mono text-neutral-500">
-                          {chan.resolution || '1080p HD'}
-                        </span>
-                      </div>
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-semibold text-[#f5f5f7] truncate">{chan.name}</h3>
+                      <p className="text-xs text-zinc-500 capitalize">
+                        {chan.category} · {chan.resolution || '1080p HD'}
+                      </p>
                     </div>
                   </div>
-
-                  {/* Active Play icon or live pulse */}
-                  {isSelected ? (
-                    <div className="flex items-center gap-1 bg-orange-500/20 text-orange-400 border border-orange-500/30 px-2 py-1 rounded-md text-[9px] font-bold font-mono shrink-0">
-                      <Radio size={11} className="animate-pulse text-orange-400" />
-                      PLAYING
-                    </div>
-                  ) : (
-                    <button className="p-2 rounded-lg bg-[#121218] hover:bg-orange-500 hover:text-white text-neutral-400 group-hover:text-white transition-all border border-neutral-800/80 shrink-0">
-                      <Play size={11} className="fill-current" />
-                    </button>
-                  )}
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${
+                      isSelected ? 'bg-[#ff3b30]/15 text-[#ff6961]' : 'bg-white/8 text-zinc-400'
+                    }`}
+                  >
+                    {isSelected ? 'Playing' : 'Watch'}
+                  </span>
                 </div>
 
-                {/* EPG / Current Playing details */}
-                <div className="bg-[#050508]/80 p-3 rounded-lg border border-neutral-900 text-xs mt-1 space-y-2">
-                  <div className="flex items-center gap-2 text-neutral-300 font-medium truncate">
-                    <Flame size={12} className="text-orange-400 shrink-0" />
-                    <span className="truncate text-neutral-200">{chan.nowPlaying}</span>
-                  </div>
-
-                  {/* Timeline Progress Bar */}
-                  <div className="w-full h-1 bg-neutral-900 rounded-full overflow-hidden">
+                <div className="p-3 rounded-xl bg-black/35 border border-white/6 space-y-2">
+                  <p className="text-xs font-medium text-[#f5f5f7] truncate">{chan.nowPlaying}</p>
+                  <div className="w-full h-1 rounded-full bg-white/8 overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-orange-500 to-amber-500 rounded-full transition-all duration-500"
+                      className={`h-full rounded-full ${isSelected ? 'bg-[#ff3b30]' : 'bg-white/65'}`}
                       style={{ width: `${chan.nowPlayingProgress || 50}%` }}
                     />
                   </div>
-
-                  {/* Up Next details */}
-                  {chan.nextPlaying && (
-                    <p className="text-[10px] text-neutral-500 truncate font-mono">
-                      <span className="text-neutral-600 font-bold uppercase">NEXT:</span> {chan.nextPlaying}
-                    </p>
-                  )}
+                  <p className="text-[11px] text-zinc-500 truncate">
+                    {chan.nextPlaying ? `Up next: ${chan.nextPlaying}` : 'Live 24/7 Broadcast'}
+                  </p>
                 </div>
-
-                {/* Bottom Stream Telemetry footer */}
-                <div className="mt-3 flex items-center justify-between text-[9px] font-mono text-neutral-500 pt-1 border-t border-neutral-900/60">
-                  <span className="flex items-center gap-1 text-emerald-400/80">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    VLC Stream Ready
-                  </span>
-                  <span>{chan.bitrate || '5.0 Mbps'}</span>
-                </div>
-              </div>
+              </article>
             );
           })
         ) : (
-          <div className="col-span-full py-12 text-center text-neutral-500 bg-[#08080b]/50 rounded-xl border border-neutral-900">
-            <Tv size={28} className="mx-auto text-neutral-700 mb-2" />
-            <p className="text-sm font-semibold text-neutral-400">No matching channels found</p>
-            <p className="text-xs text-neutral-600 mt-1">Try searching another category or adjust filters</p>
+          <div className="col-span-full py-12 text-center rounded-2xl bg-[#111114] border border-white/7 text-zinc-400">
+            <Tv size={22} className="mx-auto text-zinc-600 mb-2" />
+            <p className="text-sm font-medium text-white">No channels match your filter</p>
+            <p className="text-xs text-zinc-500 mt-1">Try clearing the search query or selecting All channels.</p>
           </div>
         )}
       </div>

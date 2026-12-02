@@ -1,592 +1,744 @@
 'use strict';
 
-// ─── DATA (27+ CHANNELS WITH VLC USER-AGENT) ──────────────────────────────────
+// ─── CURATED LIVE BROADCAST DIRECTORY (WITH AUTHENTIC VECTOR EMBLEM TOKENS) ──
 const CHANNELS = [
   {
-    id: 'bein-sports',
-    name: 'Bein Sports',
-    logoUrl: 'https://i.pinimg.com/736x/20/f8/53/20f853787e15c584b40cb92aee225029.jpg',
-    streamUrl: 'http://ua.online24.pm/play/1101/350B326FB34F4B8/video.m3u8',
+    id: 'bein-sports-xtra-hd',
+    name: 'beIN Sports Xtra HD',
+    mark: ['beIN', 'XTRA'],
+    theme: ['#5b21b6', '#2e1065'],
+    spotlightBg: 'linear-gradient(135deg, #4c1d95 0%, #1e1b4b 55%, #090d16 100%)',
+    featured: true,
+    streamUrl: 'https://bein-esp-xumo.amagi.tv/playlistR1080p.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'Live International Sports & Football',
-    nowPlayingDetails: 'Live high-definition broadcast of major sports tournaments and leagues.',
-    nextPlaying: 'Match Highlights & Analysis',
-    nowPlayingProgress: 50,
-    resolution: '1080p Full HD',
-    bitrate: '5.2 Mbps'
-  },
-  {
-    id: 'star-sports-tamil-1',
-    name: 'IN: Star Sports tamil 1',
-    logoUrl: 'https://static.epg.best/in/StarSports1Tamil.in.png',
-    streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/392965.m3u8',
-    userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'Live Cricket Tamil Commentary',
-    nowPlayingDetails: 'Regional language live commentary for major international and league cricket matches.',
-    nextPlaying: 'Cricket Live Tamil Special',
-    nowPlayingProgress: 40,
+    category: 'Sports',
+    nowPlaying: 'European Football & International Motorsport',
+    nextPlaying: 'beIN Sports Extra Magazine',
+    laterPlaying: 'Championship Replay',
+    nowPlayingProgress: 44,
     resolution: '1080p HD',
     bitrate: '4.8 Mbps'
   },
   {
-    id: 'star-sports-select-1',
-    name: 'IN | STAR SPORTS SELECT 1',
-    logoUrl: 'https://static.epg.best/in/StarSportsSelect1.in.png',
-    streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/167578.m3u8',
+    id: 'bein-sports',
+    name: 'beIN Sports 1 HD',
+    mark: ['beIN', 'SPORTS 1'],
+    theme: ['#6d28d9', '#3b0764'],
+    spotlightBg: 'linear-gradient(135deg, #581c87 0%, #1e1b4b 60%, #09090b 100%)',
+    featured: true,
+    streamUrl: 'http://ua.online24.pm/play/1101/350B326FB34F4B8/video.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'Premier League & Grand Slam Live',
-    nowPlayingDetails: 'Premium live sporting events with elite English commentary.',
-    nextPlaying: 'Select Clubhouse Live',
-    nowPlayingProgress: 60,
-    resolution: '1080p Full HD',
+    category: 'Sports',
+    nowPlaying: 'UEFA & Ligue 1 Live Matchday',
+    nextPlaying: 'Matchday Studio Analysis',
+    laterPlaying: 'Goals of the Week',
+    nowPlayingProgress: 58,
+    resolution: '1080p HD',
+    bitrate: '5.2 Mbps'
+  },
+  {
+    id: 'star-sports-1-in',
+    name: 'Star Sports 1 HD',
+    mark: ['STAR', 'SPORTS 1'],
+    theme: ['#dc2626', '#7f1d1d'],
+    spotlightBg: 'linear-gradient(135deg, #991b1b 0%, #450a0a 58%, #09090b 100%)',
+    featured: true,
+    streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/167575.m3u8',
+    userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
+    category: 'Sports',
+    nowPlaying: 'ICC World Cricket & IPL Special',
+    nextPlaying: 'Cricket Live Dugout',
+    laterPlaying: 'Classic Test Encounters',
+    nowPlayingProgress: 74,
+    resolution: '1080p HD',
     bitrate: '5.5 Mbps'
   },
   {
-    id: 'dd-sports',
-    name: 'IN: DD Sports',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/6/64/DD_Sports_new_logo.jpg',
-    streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/167588.m3u8',
+    id: 'sony-ten-1-hd',
+    name: 'Sony Sports Ten 1',
+    mark: ['SONY', 'TEN 1'],
+    theme: ['#059669', '#064e3b'],
+    spotlightBg: 'linear-gradient(135deg, #065f46 0%, #022c22 58%, #09090b 100%)',
+    featured: true,
+    streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/380720.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'National & International Sports Live',
-    nowPlayingDetails: 'Free-to-air Indian sports channel broadcasting live national tournaments and bilateral series.',
-    nextPlaying: 'Sports News Bulletin',
-    nowPlayingProgress: 45,
-    resolution: '720p HD',
-    bitrate: '3.5 Mbps'
-  },
-  {
-    id: 'willow-xtra',
-    name: 'IN | Willow Xtra',
-    logoUrl: 'https://5gtv.online:2053/logo/willowxtra1.png',
-    streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/167582.m3u8',
-    userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'Non-stop Live Cricket Broadcast',
-    nowPlayingDetails: 'Global T20 leagues, Test cricket, and ODI tournaments in real time.',
-    nextPlaying: 'Willow Cricket Weekly',
-    nowPlayingProgress: 55,
+    category: 'Sports',
+    nowPlaying: 'UEFA Champions League Live',
+    nextPlaying: 'Football Extraaa Studio',
+    laterPlaying: 'WWE Main Event',
+    nowPlayingProgress: 62,
     resolution: '1080p HD',
-    bitrate: '4.6 Mbps'
-  },
-  {
-    id: 'sports-18-4k',
-    name: 'IN: Sports 18 (4K)',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/en/d/d3/Sports18_logo.svg',
-    streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/382205.m3u8',
-    userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'Live Ultra-HD Sports Telecast',
-    nowPlayingDetails: 'Uncompressed 4K sports coverage for live international cricket and football.',
-    nextPlaying: 'Match Centre 4K Live',
-    nowPlayingProgress: 30,
-    resolution: '4K Ultra HD',
-    bitrate: '8.0 Mbps'
+    bitrate: '5.5 Mbps'
   },
   {
     id: 'tapmad',
-    name: 'Tapmad Live',
-    logoUrl: 'https://play-lh.googleusercontent.com/x6Sl5ty0KOGrEtJbz_cD3Y93mbYVZ6PAwdQwFRqmvTW98K7gPRbKmhQXepG7I8TCFchnQF7T5uz01YwpG2VaaA=w416-h235-rw',
+    name: 'Tapmad Sports HD',
+    mark: ['TAPMAD', 'LIVE'],
+    theme: ['#10b981', '#065f46'],
+    spotlightBg: 'linear-gradient(135deg, #047857 0%, #064e3b 55%, #09090b 100%)',
+    featured: true,
     streamUrl: 'https://bpl24middleeast.akamaized.net/hls/live/2109311/j15klM//master.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'Live Cricket Premier League',
-    nowPlayingDetails: 'Direct OTT high-speed stream from Akamai CDN edge servers.',
-    nextPlaying: 'Match Wrap Show',
-    nowPlayingProgress: 70,
+    category: 'Sports',
+    nowPlaying: 'Premier T20 Cricket League',
+    nextPlaying: 'Post-Match Pavilion',
+    laterPlaying: 'Fast Bowling Masterclass',
+    nowPlayingProgress: 68,
     resolution: '1080p HD',
     bitrate: '5.0 Mbps'
   },
   {
     id: 'fifa-live',
-    name: 'FIFA Live',
-    logoUrl: 'https://icon2.cleanpng.com/lnd/20241221/yw/d489a74f4b2683e53c280a8b60d22b.webp',
+    name: 'FIFA+ World Feed',
+    mark: ['FIFA+', 'LIVE'],
+    theme: ['#0284c7', '#0c4a6e'],
+    spotlightBg: 'linear-gradient(135deg, #0369a1 0%, #0f172a 60%, #09090b 100%)',
+    featured: false,
     streamUrl: 'https://andro.226503.xyz/checklist/androstreamlivebs1.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'FIFA Live World Tournaments',
-    nowPlayingDetails: 'Global international football tournament live match telemetry.',
-    nextPlaying: 'FIFA Spotlight Moments',
-    nowPlayingProgress: 40,
+    category: 'Sports',
+    nowPlaying: 'FIFA World Cup Spotlight & Qualifiers',
+    nextPlaying: 'FIFA Tournament Classics',
+    laterPlaying: 'Icons of World Football',
+    nowPlayingProgress: 38,
     resolution: '1080p HD',
     bitrate: '5.0 Mbps'
   },
   {
-    id: 'bein-sports-xtra-hd',
-    name: 'beIN sports Xtra HD',
-    logoUrl: 'https://static.wikia.nocookie.net/logopedia/images/b/b5/XTRA_2.png/revision/latest/scale-to-width-down/250?cb=20201108180658',
-    streamUrl: 'https://bein-esp-xumo.amagi.tv/playlistR1080p.m3u8',
+    id: 'star-sports-select-1',
+    name: 'Star Sports Select 1',
+    mark: ['STAR', 'SELECT 1'],
+    theme: ['#b91c1c', '#450a0a'],
+    streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/167578.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'beIN Xtra Live Football & Motorsport',
-    nowPlayingDetails: 'High quality live sports action and motorsport championships.',
-    nextPlaying: 'beIN Sports Extra Magazine',
-    nowPlayingProgress: 25,
+    category: 'Sports',
+    nowPlaying: 'Premier League & Grand Slam Tennis',
+    nextPlaying: 'Select Clubhouse',
+    laterPlaying: 'PL Netbusters',
+    nowPlayingProgress: 60,
     resolution: '1080p HD',
-    bitrate: '4.5 Mbps'
-  },
-  {
-    id: 'star-sports-2-hindi-hd',
-    name: 'IND: Star Sports 2 Hindi HD',
-    logoUrl: 'https://www.lyngsat.com/logo/tv/ss/star-sports-2-hk-in.png',
-    streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/167574.m3u8',
-    userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'Live Cricket Hindi Commentary',
-    nowPlayingDetails: 'Full HD live broadcast with Hindi analysis and expert panel discussions.',
-    nextPlaying: 'Cricket Countdown Hindi',
-    nowPlayingProgress: 65,
-    resolution: '1080p HD',
-    bitrate: '5.0 Mbps'
+    bitrate: '5.5 Mbps'
   },
   {
     id: 'star-sports-2-hd',
-    name: 'IN | Star Sports 2 HD',
-    logoUrl: 'https://static.epg.best/in/StarSports2.in.png',
+    name: 'Star Sports 2 HD',
+    mark: ['STAR', 'SPORTS 2'],
+    theme: ['#e11d48', '#881337'],
     streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/167576.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'Star Sports 2 HD Live Sports',
-    nowPlayingDetails: 'Live cricket, badminton, athletics, and international events.',
+    category: 'Sports',
+    nowPlaying: 'International Cricket & BWF Badminton',
     nextPlaying: 'Match Day Live',
+    laterPlaying: 'Pro Kabaddi Highlights',
     nowPlayingProgress: 50,
+    resolution: '1080p HD',
+    bitrate: '5.0 Mbps'
+  },
+  {
+    id: 'star-sports-2-hindi-hd',
+    name: 'Star Sports Hindi HD',
+    mark: ['STAR', 'HINDI'],
+    theme: ['#ea580c', '#7c2d12'],
+    streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/167574.m3u8',
+    userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
+    category: 'Sports',
+    nowPlaying: 'Live Cricket (Hindi Studio)',
+    nextPlaying: 'Cricket Countdown',
+    laterPlaying: 'Follow the Blues',
+    nowPlayingProgress: 64,
     resolution: '1080p HD',
     bitrate: '5.0 Mbps'
   },
   {
     id: 'star-sports-3-hd',
-    name: 'IN | Star Sports 3 HD',
-    logoUrl: 'https://i.pinimg.com/originals/c7/5d/56/c75d563b3cda837cd3fb1ce5ff5089cd.png',
+    name: 'Star Sports 3',
+    mark: ['STAR', 'SPORTS 3'],
+    theme: ['#d97706', '#78350f'],
     streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/167577.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'Star Sports 3 Live Regional',
-    nowPlayingDetails: 'Regional sports events and cricket tournaments.',
-    nextPlaying: 'Sports Review Live',
+    category: 'Sports',
+    nowPlaying: 'Domestic Cricket & Regional Arena',
+    nextPlaying: 'Sports Review',
+    laterPlaying: 'ISL Matchday Recap',
     nowPlayingProgress: 35,
     resolution: '1080p HD',
     bitrate: '4.8 Mbps'
   },
   {
-    id: 'star-sports-1-in',
-    name: 'IN | Star Sports 1',
-    logoUrl: 'https://static.epg.best/in/StarSports1.in.png',
-    streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/167575.m3u8',
+    id: 'star-sports-tamil-1',
+    name: 'Star Sports 1 Tamil',
+    mark: ['STAR', 'TAMIL'],
+    theme: ['#c2410c', '#431407'],
+    streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/392965.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'ICC & BCCI Live Cricket',
-    nowPlayingDetails: 'Flagship English cricket channel with live multi-cam broadcasting.',
-    nextPlaying: 'Cricket Live Post Show',
-    nowPlayingProgress: 80,
-    resolution: '1080p Full HD',
-    bitrate: '5.5 Mbps'
+    category: 'Sports',
+    nowPlaying: 'Live Cricket (Tamil Commentary)',
+    nextPlaying: 'Super Over Tamil',
+    laterPlaying: 'CSK Classics',
+    nowPlayingProgress: 40,
+    resolution: '1080p HD',
+    bitrate: '4.8 Mbps'
   },
   {
     id: 'willow-cricket-in',
-    name: 'IN | Willow Cricket',
-    logoUrl: 'https://5gtv.online:2053/logo/willow1.png',
+    name: 'Willow Cricket HD',
+    mark: ['WILLOW', 'CRICKET'],
+    theme: ['#15803d', '#14532d'],
     streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/167581.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'Willow Cricket Premier Live',
-    nowPlayingDetails: 'International cricket tours, county matches, and world league tournaments.',
-    nextPlaying: 'Inside Cricket Live',
-    nowPlayingProgress: 50,
+    category: 'Sports',
+    nowPlaying: 'International Test & ODI Bilateral Series',
+    nextPlaying: 'Inside Cricket',
+    laterPlaying: 'Ashes Archive',
+    nowPlayingProgress: 52,
     resolution: '1080p HD',
     bitrate: '5.0 Mbps'
+  },
+  {
+    id: 'willow-xtra',
+    name: 'Willow Xtra',
+    mark: ['WILLOW', 'XTRA'],
+    theme: ['#0d9488', '#134e4a'],
+    streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/167582.m3u8',
+    userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
+    category: 'Sports',
+    nowPlaying: 'Global T20 Franchise Cricket',
+    nextPlaying: 'Willow Weekly',
+    laterPlaying: 'Century Makers',
+    nowPlayingProgress: 55,
+    resolution: '1080p HD',
+    bitrate: '4.6 Mbps'
   },
   {
     id: 'astro-cricket-hd',
-    name: 'MY: Astro Cricket HD',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/en/thumb/0/05/Astro_Cricket_logo.svg/512px-Astro_Cricket_logo.svg.png',
+    name: 'Astro Cricket HD',
+    mark: ['ASTRO', 'CRICKET'],
+    theme: ['#db2777', '#831843'],
     streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/167587.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'Astro Cricket 24/7 Live Feed',
-    nowPlayingDetails: 'High-bitrate live cricket transmission from Southeast Asian satellites.',
+    category: 'Sports',
+    nowPlaying: 'Astro 24/7 World Cricket Feed',
     nextPlaying: 'Cricket World Hour',
-    nowPlayingProgress: 40,
+    laterPlaying: 'World Cup Finals',
+    nowPlayingProgress: 44,
     resolution: '1080p HD',
     bitrate: '5.0 Mbps'
   },
   {
-    id: 'sony-ten-1-hd',
-    name: 'IN: SONY TEN 1 HD',
-    logoUrl: 'https://static.epg.best/in/SonyTen1HD.in.png',
-    streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/380720.m3u8',
+    id: 'sports-18-4k',
+    name: 'Sports18 4K',
+    mark: ['SPORTS', '18 · 4K'],
+    theme: ['#2563eb', '#1e3a8a'],
+    spotlightBg: 'linear-gradient(135deg, #1d4ed8 0%, #172554 58%, #09090b 100%)',
+    featured: true,
+    streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/382205.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'UEFA Champions League & WWE Live',
-    nowPlayingDetails: 'Top tier European club football and WWE main events.',
-    nextPlaying: 'Extraaa Innings Live',
-    nowPlayingProgress: 60,
-    resolution: '1080p Full HD',
-    bitrate: '5.5 Mbps'
+    category: 'Sports',
+    nowPlaying: 'Ultra-HD Live Match Center',
+    nextPlaying: 'Match Centre 4K',
+    laterPlaying: 'Olympic Classics',
+    nowPlayingProgress: 32,
+    resolution: '4K UHD',
+    bitrate: '8.0 Mbps'
   },
   {
     id: 'sony-ten-2-hd',
-    name: 'IN: SONY TEN 2 HD',
-    logoUrl: 'https://static.epg.best/in/SonyTen2HD.in.png',
+    name: 'Sony Sports Ten 2',
+    mark: ['SONY', 'TEN 2'],
+    theme: ['#0891b2', '#164e63'],
     streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/380721.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'European Football & MMA Live',
-    nowPlayingDetails: 'Live combat sports, UFC, and continental football championships.',
-    nextPlaying: 'Ten Action Highlights',
-    nowPlayingProgress: 45,
+    category: 'Sports',
+    nowPlaying: 'Bundesliga, Serie A & UFC Fight Night',
+    nextPlaying: 'Octagon Insider',
+    laterPlaying: 'European Goals',
+    nowPlayingProgress: 47,
     resolution: '1080p HD',
     bitrate: '5.0 Mbps'
   },
   {
     id: 'sony-ten-3-hd',
-    name: 'IN: SONY TEN 3 HD',
-    logoUrl: 'https://static.epg.best/in/SonyTen3HD.in.png',
+    name: 'Sony Sports Ten 3',
+    mark: ['SONY', 'TEN 3'],
+    theme: ['#4f46e5', '#312e81'],
     streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/380722.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'Sony Sports Hindi Live',
-    nowPlayingDetails: 'Hindi live audio track for cricket and international sports.',
-    nextPlaying: 'Hindi Sports Center',
+    category: 'Sports',
+    nowPlaying: 'International Cricket (Hindi)',
+    nextPlaying: 'Sports Center Hindi',
+    laterPlaying: 'Classic India Tours',
     nowPlayingProgress: 30,
     resolution: '1080p HD',
     bitrate: '5.0 Mbps'
   },
   {
-    id: 'sony-ten-4-hd',
-    name: 'IN: SONY TEN 4 HD',
-    logoUrl: 'https://static.epg.best/in/SonyTen4HD.in.png',
-    streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/380723.m3u8',
-    userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'Tamil & Telugu Live Sports',
-    nowPlayingDetails: 'Multilingual regional sports broadcasting across Southern India.',
-    nextPlaying: 'Regional Match Day',
-    nowPlayingProgress: 75,
-    resolution: '1080p HD',
-    bitrate: '4.8 Mbps'
-  },
-  {
     id: 'sony-ten-5-hd',
-    name: 'IN: SONY TEN 5 HD',
-    logoUrl: 'https://static.epg.best/in/SonyTen5HD.in.png',
+    name: 'Sony Sports Ten 5',
+    mark: ['SONY', 'TEN 5'],
+    theme: ['#0284c7', '#0c4a6e'],
     streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/380724.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'Sony Ten 5 Sports Action',
-    nowPlayingDetails: 'Tennis Grand Slams, Asian Games, and global motorsports.',
+    category: 'Sports',
+    nowPlaying: 'Grand Slam Tennis & Motorsport',
     nextPlaying: 'Sports Reel 360',
+    laterPlaying: 'ATP Tour Weekly',
     nowPlayingProgress: 50,
     resolution: '1080p HD',
     bitrate: '5.0 Mbps'
   },
   {
-    id: 'ten-cricket',
-    name: 'IN: TEN CRICKET',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/TEN_Cricket_logo.svg/512px-TEN_Cricket_logo.svg.png',
-    streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/380725.m3u8',
+    id: 'dd-sports',
+    name: 'DD Sports',
+    mark: ['DD', 'SPORTS'],
+    theme: ['#ca8a04', '#713f12'],
+    streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/167588.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: 'Classic & Live Cricket Encounters',
-    nowPlayingDetails: 'Historic cricket series and live overseas tour telecasts.',
-    nextPlaying: 'Cricket Legends Showcase',
-    nowPlayingProgress: 35,
-    resolution: '1080p HD',
-    bitrate: '4.8 Mbps'
-  },
-  {
-    id: '1sports',
-    name: 'IN: 1sports',
-    logoUrl: 'https://5gtv.online:2053/logo/1sports.png',
-    streamUrl: 'http://5dtv.cc:8080/live/gagan/1234/380726.m3u8',
-    userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'sports',
-    isLive: true,
-    nowPlaying: '1Sports Live Broadcast',
-    nowPlayingDetails: 'Motorsport, Golf, I-League Football and international tournaments.',
-    nextPlaying: '1Sports Zone',
-    nowPlayingProgress: 20,
-    resolution: '1080p HD',
-    bitrate: '4.5 Mbps'
+    category: 'Sports',
+    nowPlaying: 'National Games & Bilateral Series',
+    nextPlaying: 'Sports News Desk',
+    laterPlaying: 'Athletics Arena',
+    nowPlayingProgress: 45,
+    resolution: '720p HD',
+    bitrate: '3.5 Mbps'
   },
   {
     id: 'somoy-tv',
-    name: 'Somoy TV',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Somoy_TV_Logo.png/512px-Somoy_TV_Logo.png',
+    name: 'Somoy TV Live',
+    mark: ['SOMOY', 'NEWS'],
+    theme: ['#dc2626', '#450a0a'],
+    spotlightBg: 'linear-gradient(135deg, #b91c1c 0%, #3f0d12 58%, #09090b 100%)',
+    featured: true,
     streamUrl: 'https://live.thebosstv.com:30443/dwlive/Somoy-TV/chunks.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'bangla',
-    isLive: true,
-    nowPlaying: 'Somoy News Bulletin',
-    nowPlayingDetails: 'Breaking news and direct live coverage of regional, national and international events.',
-    nextPlaying: 'Business & Economy Round',
-    nowPlayingProgress: 85,
+    category: 'Bangla',
+    nowPlaying: 'Somoy Sangbad 24/7 Breaking Desk',
+    nextPlaying: 'Business & Economy Tonight',
+    laterPlaying: 'Editorial Roundtable',
+    nowPlayingProgress: 82,
     resolution: '720p HD',
     bitrate: '3.1 Mbps'
   },
   {
     id: 'jamuna-tv',
-    name: 'Jamuna TV',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Jamuna_Television_logo.png/512px-Jamuna_Television_logo.png',
+    name: 'Jamuna Television',
+    mark: ['JAMUNA', 'TV'],
+    theme: ['#b91c1c', '#3b0764'],
     streamUrl: 'https://playertest.longtailvideo.com/adaptive/vod/playlist.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'bangla',
-    isLive: true,
-    nowPlaying: 'Jamuna Prime Time News',
-    nowPlayingDetails: 'Analytical news broadcast with specialized reports from local correspondents.',
+    category: 'Bangla',
+    nowPlaying: 'Prime Time National Bulletin',
     nextPlaying: 'Investigation 360',
-    nowPlayingProgress: 15,
+    laterPlaying: 'World Tonight',
+    nowPlayingProgress: 28,
     resolution: '1080p HD',
     bitrate: '4.5 Mbps'
   },
   {
     id: 'zee-bangla',
-    name: 'Zee Bangla',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Zee_Bangla_logo.svg/512px-Zee_Bangla_logo.svg.png',
+    name: 'Zee Bangla HD',
+    mark: ['ZEE', 'BANGLA'],
+    theme: ['#ea580c', '#7c2d12'],
     streamUrl: 'https://res.cloudinary.com/dvr7v6g7u/video/upload/sp_auto/v1/sample_folder/sample.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'bangla',
-    isLive: true,
-    nowPlaying: 'Didi No. 1 - Season 9',
-    nowPlayingDetails: 'Popular reality show celebrating the resilience and talent of modern women.',
-    nextPlaying: 'Mithai - Evening Mega Serial',
+    category: 'Bangla',
+    nowPlaying: 'Didi No. 1 — Prime Special',
+    nextPlaying: 'Evening Mega Serial',
+    laterPlaying: 'Bangla Cinema Night',
     nowPlayingProgress: 50,
     resolution: '1080p HD',
     bitrate: '3.8 Mbps'
   },
   {
     id: 'star-jalsha',
-    name: 'Star Jalsha',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Star_Jalsha_logo.svg/512px-Star_Jalsha_logo.svg.png',
+    name: 'Star Jalsha HD',
+    mark: ['STAR', 'JALSHA'],
+    theme: ['#db2777', '#500724'],
     streamUrl: 'https://playertest.longtailvideo.com/adaptive/art-of-motion/manifest.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'bangla',
-    isLive: true,
-    nowPlaying: 'Anurager Chowa',
-    nowPlayingDetails: 'Captivating family drama tracing complex relationship bonds and social challenges.',
-    nextPlaying: 'Ke Prothom Kache Eshechi',
-    nowPlayingProgress: 30,
+    category: 'Bangla',
+    nowPlaying: 'Anurager Chowa — Prime Drama',
+    nextPlaying: 'Jalsha Spotlight',
+    laterPlaying: 'Sunday Suspense',
+    nowPlayingProgress: 34,
     resolution: '1080p HD',
     bitrate: '4.0 Mbps'
   },
   {
-    id: 'bbc-news',
-    name: 'BBC News',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/BBC_News_2022.svg/512px-BBC_News_2022.svg.png',
-    streamUrl: 'https://test-streams.mux.dev/x36xhg/main.m3u8',
-    userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'news',
-    isLive: true,
-    nowPlaying: 'Global News Hour',
-    nowPlayingDetails: 'Live international updates, investigative features, and comprehensive market analysis.',
-    nextPlaying: 'Hardtalk: Special Interview',
-    nowPlayingProgress: 72,
-    resolution: '1080p HD',
-    bitrate: '3.5 Mbps'
-  },
-  {
-    id: 'cnn',
-    name: 'CNN',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/CNN.svg/512px-CNN.svg.png',
-    streamUrl: 'https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8',
-    userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'news',
-    isLive: true,
-    nowPlaying: 'Amanpour & Co.',
-    nowPlayingDetails: 'Global affairs interview program focusing on major international developments.',
-    nextPlaying: 'The Situation Room',
-    nowPlayingProgress: 55,
-    resolution: '1080p HD',
-    bitrate: '4.2 Mbps'
-  },
-  {
-    id: 'discovery',
-    name: 'Discovery',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Discovery_Channel_logo.svg/512px-Discovery_Channel_logo.svg.png',
-    streamUrl: 'https://playertest.longtailvideo.com/adaptive/art-of-motion/manifest.m3u8',
-    userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'movies',
-    isLive: true,
-    nowPlaying: 'Deadliest Catch: Alaskan Storms',
-    nowPlayingDetails: 'Real-life drama aboard high-stakes crabbing vessels navigating extreme maritime weather.',
-    nextPlaying: 'MythBusters - High-Velocity Science',
-    nowPlayingProgress: 45,
-    resolution: '1080p HD',
-    bitrate: '5.0 Mbps'
-  },
-  {
-    id: 'nat-geo',
-    name: 'Nat Geo',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/National_Geographic_logo.svg/512px-National_Geographic_logo.svg.png',
-    streamUrl: 'https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8',
-    userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'kids',
-    isLive: true,
-    nowPlaying: 'Savage Kingdom',
-    nowPlayingDetails: 'Unfiltered chronicle of natural survival, tracking predators and prey across the savannah.',
-    nextPlaying: 'Brain Games - Optical Illusion Edition',
-    nowPlayingProgress: 90,
-    resolution: '1080p HD',
-    bitrate: '4.7 Mbps'
-  },
-  {
     id: 'ary-digital',
-    name: 'ARY Digital',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/ARY_Digital_Logo.svg/512px-ARY_Digital_Logo.svg.png',
-    streamUrl: 'https://test-streams.mux.dev/x36xhg/main.m3u8',
+    name: 'ARY Digital HD',
+    mark: ['ARY', 'DIGITAL'],
+    theme: ['#d97706', '#451a03'],
+    streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'hindi',
-    isLive: true,
-    nowPlaying: 'Jeeto Pakistan League',
-    nowPlayingDetails: 'High-energy game show hosted by Fahad Mustafa with live interactive audience participation.',
-    nextPlaying: 'Bulbulay Comedy Sitcom',
+    category: 'Hindi/Urdu',
+    nowPlaying: 'Jeeto Pakistan Prime Show',
+    nextPlaying: 'Bulbulay Sitcom',
+    laterPlaying: 'Prime Urdu Drama',
     nowPlayingProgress: 52,
     resolution: '1080p HD',
     bitrate: '4.5 Mbps'
   },
   {
     id: 'hum-tv',
-    name: 'Hum TV',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/HUM_TV_Logo_2020.svg/512px-HUM_TV_Logo_2020.svg.png',
+    name: 'Hum TV HD',
+    mark: ['HUM', 'TV HD'],
+    theme: ['#059669', '#022c22'],
     streamUrl: 'https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'hindi',
-    isLive: true,
-    nowPlaying: 'Parizaad Mega Drama',
-    nowPlayingDetails: 'Award-winning emotional drama series detailing the life struggles of Parizaad.',
-    nextPlaying: 'Hum News Highlights',
-    nowPlayingProgress: 35,
+    category: 'Hindi/Urdu',
+    nowPlaying: 'Parizaad — Acclaimed Series',
+    nextPlaying: 'Hum News Hour',
+    laterPlaying: 'Humsafar Classics',
+    nowPlayingProgress: 36,
     resolution: '1080p HD',
     bitrate: '4.0 Mbps'
   },
   {
     id: 'colors-tv',
-    name: 'Colors TV',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Colors_TV_logo.svg/512px-Colors_TV_logo.svg.png',
+    name: 'Colors TV HD',
+    mark: ['COLORS', 'HD'],
+    theme: ['#9333ea', '#3b0764'],
     streamUrl: 'https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'hindi',
-    isLive: true,
-    nowPlaying: 'Bigg Boss Live Stream',
-    nowPlayingDetails: 'Real-time celebrity camera telemetry inside the infamous glass house.',
-    nextPlaying: 'Khatron Ke Khiladi Highlights',
+    category: 'Hindi/Urdu',
+    nowPlaying: 'Bigg Boss Live Feed',
+    nextPlaying: 'Khatron Ke Khiladi',
+    laterPlaying: 'Weekend Ka Vaar',
     nowPlayingProgress: 60,
     resolution: '1080p HD',
     bitrate: '4.8 Mbps'
+  },
+  {
+    id: 'bbc-news',
+    name: 'BBC News World',
+    mark: ['BBC', 'NEWS'],
+    theme: ['#b91c1c', '#1f2937'],
+    spotlightBg: 'linear-gradient(135deg, #991b1b 0%, #1f2937 62%, #09090b 100%)',
+    featured: true,
+    streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+    userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
+    category: 'News',
+    nowPlaying: 'BBC World News Hour',
+    nextPlaying: 'HARDtalk Special',
+    laterPlaying: 'Global Business Report',
+    nowPlayingProgress: 72,
+    resolution: '1080p HD',
+    bitrate: '3.8 Mbps'
+  },
+  {
+    id: 'cnn',
+    name: 'CNN International',
+    mark: ['CNN', 'WORLD'],
+    theme: ['#dc2626', '#111827'],
+    streamUrl: 'https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8',
+    userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
+    category: 'News',
+    nowPlaying: 'Amanpour & Global Affairs',
+    nextPlaying: 'The Situation Room',
+    laterPlaying: 'Quest Means Business',
+    nowPlayingProgress: 55,
+    resolution: '1080p HD',
+    bitrate: '4.2 Mbps'
+  },
+  {
+    id: 'discovery',
+    name: 'Discovery Channel HD',
+    mark: ['DISC', '1080P'],
+    theme: ['#0284c7', '#1e293b'],
+    spotlightBg: 'linear-gradient(135deg, #0369a1 0%, #0f172a 58%, #09090b 100%)',
+    featured: true,
+    streamUrl: 'https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8',
+    userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
+    category: 'Cinema',
+    nowPlaying: 'Deadliest Catch: Bering Sea',
+    nextPlaying: 'MythBusters Science Special',
+    laterPlaying: 'Expedition Unknown',
+    nowPlayingProgress: 45,
+    resolution: '1080p HD',
+    bitrate: '5.0 Mbps'
+  },
+  {
+    id: 'nat-geo',
+    name: 'National Geographic',
+    mark: ['NAT', 'GEO'],
+    theme: ['#eab308', '#422006'],
+    streamUrl: 'https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8',
+    userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
+    category: 'Family',
+    nowPlaying: 'Hostile Planet & Wildlife',
+    nextPlaying: 'Brain Games',
+    laterPlaying: 'Cosmos: Possible Worlds',
+    nowPlayingProgress: 86,
+    resolution: '1080p HD',
+    bitrate: '4.7 Mbps'
+  }
+];
+
+const RAIL_CATEGORIES = [
+  {
+    id: 'Sports',
+    label: 'Live Sports',
+    icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M4.5 9.5c4.5 1 10.5 1 15 0"/><path d="M4.5 14.5c4.5-1 10.5-1 15 0"/><line x1="12" y1="2.5" x2="12" y2="21.5"/></svg>`
+  },
+  {
+    id: 'Bangla',
+    label: 'Bangla TV',
+    icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><polyline points="8 2 12 5 16 2"/></svg>`
+  },
+  {
+    id: 'Hindi/Urdu',
+    label: 'Hindi & Urdu',
+    icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>`
+  },
+  {
+    id: 'News',
+    label: 'World News',
+    icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><line x1="2.5" y1="12" x2="21.5" y2="12"/><path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19"/></svg>`
+  },
+  {
+    id: 'Cinema',
+    label: 'Cinema & Docs',
+    icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><line x1="2.5" y1="9" x2="21.5" y2="9"/></svg>`
+  },
+  {
+    id: 'Family',
+    label: 'Family & Science',
+    icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
   }
 ];
 
 const FAQS = [
-  { q: 'Is Pro Tv Plus really free to use?', a: 'Yes, Pro TV Plus is 100% free. It is an ad-supported premium directory and aggregator that streamlines access to live sports, entertainment, and news streams with zero subscription costs, log-ins, or hidden charges.' },
-  { q: 'How do I download and install the APK on Android?', a: 'Click the primary download button or scan the QR Code to pull the official app-release.apk file. Make sure to toggle "Allow installation from Unknown Sources" in your Android system security settings before launching the installer.' },
-  { q: 'Can I run Pro Tv Plus on my Android TV or Fire Stick?', a: 'Absolutely! Pro TV Plus features an adaptive, fully optimized layout for larger displays. To install on TV devices, simply download the "Downloader" app from the Google Play Store or Amazon Appstore, enter this site\'s URL, and initiate the direct APK download link.' },
-  { q: 'How can I load custom M3U playlists?', a: 'We have built a custom in-browser IPTV M3U parser directly on this page! Simply paste your custom M3U playlist link or text content in the M3U builder section below to immediately parse and stream your custom TV channels in real-time.' },
-  { q: 'Where can I download the official APK?', a: 'You can download the safe, verified app-release.apk file directly from our server using any of the "Download App" or "Download APK" buttons located across this website.' }
+  {
+    q: 'Is Pro TV+ completely free to use?',
+    a: 'Yes. Both the web streaming studio and the native Android & Google TV application are 100% free with zero account registration, subscriptions, or hidden fees.'
+  },
+  {
+    q: 'Where can I download the Android APK (Dropbox or Google Drive)?',
+    a: 'Use the "Get APK" button in the top bar or scroll to the TV & Mobile App section to download directly via Dropbox or our Google Drive mirror — or scan the QR code with your phone camera.'
+  },
+  {
+    q: 'Does Pro TV+ work on Google TV, Android TV boxes, and Fire TV Stick?',
+    a: 'Yes. The native Android app features a dedicated 10-foot television interface engineered for D-Pad remote controls. Install "Downloader" on your TV, visit protvplus.online, and install the APK.'
+  },
+  {
+    q: 'How does YouTube-style Ambient Mode work?',
+    a: 'Ambient Mode samples live colors from the broadcast stage and projects a soft atmospheric glow behind the screen for dark-room viewing comfort. You can toggle it anytime from the "Ambient" button in the top bar.'
+  },
+  {
+    q: 'Are custom playlists in M3U Studio kept private?',
+    a: 'Yes. M3U files and pasted #EXTM3U playlists are parsed strictly inside your browser memory. Nothing is uploaded or logged to any external database.'
+  }
 ];
 
-const CATEGORIES = [
-  { id: 'Sports', label: 'Sports Arena', count: '45+ Live Feeds', color: '#f97316', bg: 'rgba(249,115,22,.1)', border: 'rgba(249,115,22,.15)', icon: 'flame' },
-  { id: 'Bangla', label: 'Bangla Serials', count: '150+ Channels', color: '#f97316', bg: 'rgba(249,115,22,.1)', border: 'rgba(249,115,22,.15)', icon: 'tv' },
-  { id: 'Hindi/Urdu', label: 'Hindi/Urdu Ch', count: '90+ Live Streams', color: '#f43f5e', bg: 'rgba(244,63,94,.1)', border: 'rgba(244,63,94,.15)', icon: 'radio' },
-  { id: 'News', label: 'Breaking News', count: '80+ Streams', color: '#3b82f6', bg: 'rgba(59,130,246,.1)', border: 'rgba(59,130,246,.15)', icon: 'globe' },
-  { id: 'Movies', label: 'Premium Cinema', count: '120+ Feeds', color: '#a855f7', bg: 'rgba(168,85,247,.1)', border: 'rgba(168,85,247,.15)', icon: 'sparkles' },
-  { id: 'Kids', label: 'Kids Channel', count: '50+ Cartoons', color: '#22c55e', bg: 'rgba(34,197,94,.1)', border: 'rgba(34,197,94,.15)', icon: 'award' }
-];
+const SETUP_STEPS = {
+  mobile: `
+    <ol>
+      <li>Tap <strong>Download APK (Dropbox)</strong>, choose <strong>Google Drive</strong>, or scan the QR code.</li>
+      <li>Allow your browser under Android <strong>Settings &rarr; Install unknown apps</strong> if prompted.</li>
+      <li>Open <code>Pro-TV-Plus.apk</code> and launch — all channels play immediately.</li>
+    </ol>
+  `,
+  tv: `
+    <ol>
+      <li>Install the <strong>Downloader</strong> app from Play Store or Amazon Appstore on your TV.</li>
+      <li>Enter <code>protvplus.online</code> to pull the D-Pad ready television APK.</li>
+      <li>Install and surf channels effortlessly using your TV remote arrows.</li>
+    </ol>
+  `,
+  pc: `
+    <ol>
+      <li>Watch directly in the <strong>Ambient Theater</strong> at the top of this window.</li>
+      <li>Press <code>/</code> to search, <code>T</code> for wide mode, and <code>[</code> <code>]</code> to switch channels.</li>
+      <li>Drop any custom <code>.m3u8</code> list into the <strong>M3U Workbench</strong> above.</li>
+    </ol>
+  `
+};
 
-const SAMPLE_M3U = `#EXTM3U x-tvg-url="http://epg.example.com/epg.xml"
+const SAMPLE_M3U = `#EXTM3U
+#EXTINF:-1 tvg-id="sports.xtra" group-title="Sports",beIN Sports Xtra 1080p
+https://bein-esp-xumo.amagi.tv/playlistR1080p.m3u8
 
-#EXTINF:-1 tvg-id="cricket.hd" tvg-logo="https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=400" group-title="Sports",Apex Cricket Premium HD
-https://test-streams.mux.dev/x36xhg/main.m3u8
+#EXTINF:-1 tvg-id="mux.hd" group-title="Showcase",Big Buck Bunny 1080p Master
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
 
-#EXTINF:-1 tvg-id="football.hd" tvg-logo="https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=400" group-title="Sports",Global Football Network Live
-https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8`;
+#EXTINF:-1 tvg-id="cinema.tos" group-title="Cinema",Tears of Steel Open Cinema
+https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8
 
-// ─── STATE ─────────────────────────────────────────────────────────────────────
+#EXTINF:-1 tvg-id="akamai.live" group-title="News",Akamai Live Broadcast 24/7
+https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8`;
+
+const DROPBOX_DIRECT_APK =
+  'https://www.dropbox.com/scl/fi/qpnkbk7mv0qqoe98xzjvr/Pro-TV-Plus.apk?rlkey=041bzkgs9eny4qcje1irbsbuq&st=s0d6pjp5&dl=1';
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+function loadFavorites() {
+  try {
+    const raw = localStorage.getItem('protv_favorites');
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveFavorites(list) {
+  try {
+    localStorage.setItem('protv_favorites', JSON.stringify(list));
+  } catch {}
+}
+
 const state = {
   selectedChannel: CHANNELS[0],
   activeCategory: 'All',
   searchQuery: '',
+  favorites: loadFavorites(),
+  guideView: 'matrix', // 'matrix' | 'cards'
+  ambientOn: true,
+  railCollapsed: false,
   isPlaying: true,
   isMuted: true,
-  volume: 85, // 0 to 125 (VLC allows boost)
-  quality: 'Auto',
-  aspectRatio: '16:9',
-  playbackSpeed: 1.0,
+  volume: 85,
+  aspectIndex: 0,
+  routeMode: 'auto',
+  usingProxyNow: false,
+  activeEngine: 'HLS',
   streamActive: false,
   isLoading: true,
-  playbackError: null,
-  useProxy: false,
-  activeEngine: 'HLS.js',
-  latency: 1.15,
-  bandwidth: 5.0,
-  fps: 60,
-  bufferState: 0,
-  liveViewers: 14208,
+  theaterMode: false,
   parsedChannels: [],
   parsedGroup: 'All',
-  apkDownloading: false,
-  apkProgress: 0,
-  updateInfo: null,
-  isControlsVisible: true,
+  apkDownloadUrl: DROPBOX_DIRECT_APK,
+  openFaqIdx: 0
 };
 
-// ─── DOM REFERENCES ────────────────────────────────────────────────────────────
+// ─── DOM ELEMENTS ─────────────────────────────────────────────────────────────
 const videoEl = document.getElementById('video-el');
-const canvasBg = document.getElementById('canvas-bg');
+const playerShell = document.getElementById('player-vp');
+const ambientCanvas = document.getElementById('ambient-canvas');
 const loadingOverlay = document.getElementById('loading-overlay');
 const errorOverlay = document.getElementById('error-overlay');
 const pausedOverlay = document.getElementById('paused-overlay');
 const statusMsg = document.getElementById('status-msg');
 const bufferSub = document.getElementById('buffer-sub');
-const streamTitleCard = document.getElementById('stream-title-card');
 const unmutePrompt = document.getElementById('unmute-prompt');
 
 let hls = null;
 let mpegtsPlayer = null;
-let telemetryInterval = null;
-let canvasAnimId = null;
+let idleTimer = null;
+let toastTimer = null;
+let ambientInterval = null;
 
-// ─── STREAM RESOLVER (VLC USER-AGENT & LOCAL PROXY) ────────────────────────────
-function resolveSource(rawUrl, channel) {
-  const ch = channel || state.selectedChannel;
-  const isHttps = location.protocol === 'https:';
-  const isHttp = rawUrl.startsWith('http://');
-  const effectiveUa = ch?.userAgent || 'VLC/3.0.18 LibVLC/3.0.18';
-  const uaParam = `&ua=${encodeURIComponent(effectiveUa)}`;
-  const refParam = ch?.referrer ? `&ref=${encodeURIComponent(ch.referrer)}` : '';
+// ─── HELPERS & VECTOR EMBLEM RENDERER ─────────────────────────────────────────
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
-  if (isHttps && isHttp) {
-    return `/api/proxy?url=${encodeURIComponent(rawUrl)}${uaParam}${refParam}`;
+function renderEmblemHtml(ch, small = false) {
+  const [c1, c2] = ch.theme || ['#3f3f46', '#18181b'];
+  const top = ch.mark?.[0] || String(ch.name || 'TV').slice(0, 4).toUpperCase();
+  const sub = ch.mark?.[1] || (ch.category || 'HD').slice(0, 6).toUpperCase();
+  return `
+    <span class="net-emblem ${small ? 'net-emblem-sm' : ''}" style="background:linear-gradient(145deg, ${c1}, ${c2})" aria-hidden="true">
+      <span class="ne-top" style="color:#ffffff">${escapeHtml(top)}</span>
+      <span class="ne-sub" style="color:rgba(255,255,255,0.82)">${escapeHtml(sub)}</span>
+    </span>
+  `;
+}
+
+function showToast(message) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = message;
+  el.classList.remove('hidden');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+
+// ─── REAL-TIME YOUTUBE AMBIENT MODE SAMPLER ───────────────────────────────────
+function updateAmbientFallbackColors(channel) {
+  const [c1, c2] = channel?.theme || ['#10b981', '#0a84ff'];
+  document.documentElement.style.setProperty('--aura-1', `${c1}55`);
+  document.documentElement.style.setProperty('--aura-2', `${c2}66`);
+}
+
+function startAmbientSampler() {
+  if (ambientInterval) clearInterval(ambientInterval);
+  if (!ambientCanvas || !videoEl) return;
+  const ctx = ambientCanvas.getContext('2d', { willReadFrequently: false });
+  if (!ctx) return;
+
+  ambientInterval = setInterval(() => {
+    if (!state.ambientOn || !state.isPlaying || !state.streamActive) return;
+    if (videoEl.readyState >= 2) {
+      try {
+        ctx.drawImage(videoEl, 0, 0, 32, 18);
+      } catch {
+        // Cross-origin video frames fall back seamlessly to --aura-1 / --aura-2 CSS glow
+      }
+    }
+  }, 150);
+}
+
+function toggleAmbientMode() {
+  state.ambientOn = !state.ambientOn;
+  document.body.classList.toggle('ambient-off', !state.ambientOn);
+  const btn = document.getElementById('ambient-toggle-btn');
+  if (btn) btn.classList.toggle('active', state.ambientOn);
+  showToast(state.ambientOn ? 'Ambient Cinema Glow enabled' : 'Ambient Cinema Glow turned off');
+}
+
+// ─── SIDEBAR RAIL & MOBILE DRAWER ─────────────────────────────────────────────
+function toggleSidebarRail() {
+  if (window.innerWidth >= 1120) {
+    state.railCollapsed = !state.railCollapsed;
+    document.getElementById('app-shell')?.classList.toggle('rail-collapsed', state.railCollapsed);
+  } else {
+    const rail = document.getElementById('side-rail');
+    const backdrop = document.getElementById('rail-backdrop');
+    const willOpen = !rail?.classList.contains('mobile-open');
+    rail?.classList.toggle('mobile-open', willOpen);
+    backdrop?.classList.toggle('hidden', !willOpen);
   }
-  return rawUrl;
+}
+
+function closeMobileRail() {
+  document.getElementById('side-rail')?.classList.remove('mobile-open');
+  document.getElementById('rail-backdrop')?.classList.add('hidden');
+}
+
+function handleRailNav(cat) {
+  state.activeCategory = cat;
+  closeMobileRail();
+  renderAllViews();
+}
+
+function handleRailCategory(cat) {
+  state.activeCategory = state.activeCategory === cat ? 'All' : cat;
+  closeMobileRail();
+  renderAllViews();
+  document.getElementById('channels')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ─── STREAM ROUTING & DUAL-ENGINE LOADER ──────────────────────────────────────
+function buildProxiedUrl(rawUrl, channel) {
+  const effectiveUa = channel?.userAgent || 'VLC/3.0.18 LibVLC/3.0.18';
+  const uaParam = `&ua=${encodeURIComponent(effectiveUa)}`;
+  const refParam = channel?.referrer ? `&ref=${encodeURIComponent(channel.referrer)}` : '';
+  return `${location.origin}/api/proxy?url=${encodeURIComponent(rawUrl)}${uaParam}${refParam}`;
+}
+
+function shouldStartWithProxy(rawUrl) {
+  if (state.routeMode === 'proxy') return true;
+  if (state.routeMode === 'direct') return false;
+  return location.protocol === 'https:' && rawUrl.startsWith('http://');
 }
 
 function destroyAllPlayers() {
   if (hls) {
-    hls.destroy();
+    try { hls.destroy(); } catch (_) {}
     hls = null;
   }
   if (mpegtsPlayer) {
@@ -595,230 +747,239 @@ function destroyAllPlayers() {
   }
 }
 
-function setOverlay(name) {
-  if (loadingOverlay) loadingOverlay.classList.toggle('hidden', name !== 'loading');
-  if (errorOverlay) errorOverlay.classList.toggle('hidden', name !== 'error');
-  if (pausedOverlay) pausedOverlay.classList.toggle('hidden', name !== 'paused');
+function setOverlay(mode) {
+  if (loadingOverlay) loadingOverlay.classList.toggle('hidden', mode !== 'loading');
+  if (errorOverlay) errorOverlay.classList.toggle('hidden', mode !== 'error');
+  if (pausedOverlay) pausedOverlay.classList.toggle('hidden', mode !== 'paused');
 }
 
-// ─── LOAD CHANNEL (VLC DUAL-ENGINE HLS + MPEG-TS) ─────────────────────────────
+function wakePlayerHud() {
+  if (!playerShell) return;
+  playerShell.classList.remove('idle');
+  if (idleTimer) clearTimeout(idleTimer);
+  const codecOpen = !document.getElementById('vlc-codec-modal')?.classList.contains('hidden');
+  if (state.isPlaying && state.streamActive && !codecOpen) {
+    idleTimer = setTimeout(() => playerShell.classList.add('idle'), 3200);
+  }
+}
+
 function loadChannel(channel) {
+  if (!channel || !videoEl) return;
   state.selectedChannel = channel;
   state.streamActive = false;
   state.isLoading = true;
-  state.playbackError = null;
 
-  const isHttps = location.protocol === 'https:';
-  const streamIsHttp = channel.streamUrl.startsWith('http://');
-  state.useProxy = isHttps && streamIsHttp;
-
-  updatePlayerUI();
-  setOverlay('loading');
-  if (statusMsg) statusMsg.textContent = 'VLC Core: Demuxing stream...';
-  if (bufferSub) bufferSub.textContent = `Connecting to ${channel.name} (VLC Engine)...`;
-  
-  const directLink = document.getElementById('direct-link');
-  if (directLink) directLink.href = channel.streamUrl;
-  
-  if (videoEl) videoEl.style.opacity = '0';
-  if (streamTitleCard) streamTitleCard.classList.add('hidden');
-  if (unmutePrompt) unmutePrompt.classList.add('hidden');
-
+  updateAmbientFallbackColors(channel);
   destroyAllPlayers();
-  stopTelemetry();
+  setOverlay('loading');
+  if (unmutePrompt) unmutePrompt.classList.add('hidden');
+  videoEl.style.opacity = '0';
 
-  const isDirectTs = channel.streamUrl.toLowerCase().endsWith('.ts') || channel.streamUrl.includes('.ts?');
+  if (statusMsg) statusMsg.textContent = `Tuning ${channel.name}…`;
+  if (bufferSub) bufferSub.textContent = 'Negotiating adaptive HD broadcast';
 
-  function tryMpegts(tsUrl) {
-    state.activeEngine = 'MPEG-TS (MSE)';
-    const src = resolveSource(tsUrl, channel);
-    
-    if (typeof mpegts !== 'undefined' && mpegts.isSupported && mpegts.isSupported()) {
-      if (statusMsg) statusMsg.textContent = 'VLC Core: MPEG-TS Demuxer active...';
-      const player = mpegts.createPlayer({
-        type: 'mse',
-        isLive: true,
-        url: src,
-      }, {
-        enableWorker: true,
-        lazyLoad: false,
-        liveBufferLatencyChasing: true,
-        autoCleanupSourceBuffer: true,
-      });
+  let useProxyAttempt = shouldStartWithProxy(channel.streamUrl);
+  let triedAlternateRoute = false;
+
+  const startPlayback = () => {
+    state.usingProxyNow = useProxyAttempt;
+    updatePlayerUI();
+
+    const finalSrc = useProxyAttempt
+      ? buildProxiedUrl(channel.streamUrl, channel)
+      : channel.streamUrl;
+
+    const isDirectTs = /\.ts(\?|$)/i.test(channel.streamUrl);
+
+    const tryMpegTs = (tsRawUrl) => {
+      if (typeof mpegts === 'undefined' || !mpegts.isSupported || !mpegts.isSupported()) {
+        return false;
+      }
+      destroyAllPlayers();
+      state.activeEngine = 'MPEG-TS';
+      updatePlayerUI();
+
+      const tsSrc = useProxyAttempt ? buildProxiedUrl(tsRawUrl, channel) : tsRawUrl;
+      const player = mpegts.createPlayer(
+        { type: 'mse', isLive: true, url: tsSrc },
+        { enableWorker: true, lazyLoad: false, liveBufferLatencyChasing: true, autoCleanupSourceBuffer: true }
+      );
 
       mpegtsPlayer = player;
       player.attachMediaElement(videoEl);
       player.load();
-      playVideo();
+      attemptVideoPlay();
 
-      player.on(mpegts.Events.ERROR, (errType, errDetail) => {
-        console.warn('VLC mpegts error:', errType, errDetail);
-        showError('Live stream connection failed or server offline.');
+      player.on(mpegts.Events.ERROR, () => {
+        if (state.routeMode === 'auto' && !triedAlternateRoute) {
+          triedAlternateRoute = true;
+          useProxyAttempt = !useProxyAttempt;
+          startPlayback();
+          return;
+        }
+        showPlaybackError('This live broadcast feed did not respond or is temporarily offline.');
       });
       return true;
-    }
-    return false;
-  }
+    };
 
-  function tryHLS(rawUrl) {
-    state.activeEngine = 'HLS.js';
-    const src = resolveSource(rawUrl, channel);
-    let netRetry = 0;
+    if (isDirectTs && tryMpegTs(channel.streamUrl)) return;
 
     if (typeof Hls !== 'undefined' && Hls.isSupported()) {
-      const effectiveUa = channel.userAgent || 'VLC/3.0.18 LibVLC/3.0.18';
-      const hlsConfig = {
+      state.activeEngine = 'HLS';
+      updatePlayerUI();
+
+      let netRetries = 0;
+      const hlsInstance = new Hls({
         enableWorker: true,
         lowLatencyMode: true,
         backBufferLength: 30,
         maxBufferLength: 60,
-        maxBufferSize: 15 * 1000 * 1000,
-        manifestLoadingTimeOut: 15000,
-        manifestLoadingMaxRetry: 4,
-        fragLoadingTimeOut: 20000,
-        fragLoadingMaxRetry: 6,
-        fetchSetup: (context, initParams) => {
-          const headers = new Headers(initParams.headers || {});
-          headers.set('User-Agent', effectiveUa);
-          headers.set('Accept', '*/*');
-          return { ...initParams, headers, keepalive: true, credentials: 'omit' };
-        }
-      };
-
-      hls = new Hls(hlsConfig);
-      hls.loadSource(src);
-      hls.attachMedia(videoEl);
-
-      hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        if (statusMsg) statusMsg.textContent = 'VLC Core: Manifest decoded! Playing...';
-        playVideo();
+        manifestLoadingTimeOut: 14000,
+        manifestLoadingMaxRetry: 2,
+        fragLoadingTimeOut: 18000,
+        fragLoadingMaxRetry: 3
       });
 
-      hls.on(Hls.Events.ERROR, (_, data) => {
-        if (data.fatal) {
-          console.error('VLC HLS fatal error:', data.type, data.details);
+      hls = hlsInstance;
+      hlsInstance.loadSource(finalSrc);
+      hlsInstance.attachMedia(videoEl);
+
+      hlsInstance.on(Hls.Events.MANIFEST_PARSED, attemptVideoPlay);
+
+      hlsInstance.on(Hls.Events.ERROR, (_, data) => {
+        if (!data.fatal) return;
+
+        if (state.routeMode === 'auto' && !triedAlternateRoute) {
+          triedAlternateRoute = true;
+          useProxyAttempt = !useProxyAttempt;
+          if (bufferSub) {
+            bufferSub.textContent = useProxyAttempt
+              ? 'Switching to Edge CORS/HTTPS Relay…'
+              : 'Trying direct broadcast route…';
+          }
           destroyAllPlayers();
-
-          // Auto fallback to .ts for Xtream codes panel streams
-          if (channel.streamUrl.includes('/live/') && channel.streamUrl.endsWith('.m3u8')) {
-            const tsFallback = channel.streamUrl.replace(/\.m3u8$/, '.ts');
-            console.log('VLC: Auto fallback to MPEG-TS:', tsFallback);
-            if (tryMpegts(tsFallback)) return;
-          }
-
-          if (netRetry < 2) {
-            netRetry++;
-            if (statusMsg) statusMsg.textContent = `VLC: Retrying stream (attempt ${netRetry})...`;
-            setTimeout(() => tryHLS(rawUrl), 1500 * netRetry);
-          } else {
-            const isProxy = src.startsWith('/api/proxy');
-            const msg = isProxy
-              ? `Stream offline or geo-blocked. The channel server may be down. Try another channel.`
-              : `Cannot connect — stream requires HTTPS proxy. Check your deployment.`;
-            showError(msg);
-          }
+          startPlayback();
+          return;
         }
-      });
-    } else if (videoEl && videoEl.canPlayType('application/vnd.apple.mpegurl')) {
-      state.activeEngine = 'Native Apple HLS';
-      videoEl.src = src;
-      videoEl.addEventListener('loadedmetadata', playVideo, { once: true });
-      videoEl.addEventListener('error', () => showError('Native HLS stream playback failed.'), { once: true });
-    } else {
-      showError('HLS playback is not supported in this browser.');
-    }
-  }
 
-  if (isDirectTs) {
-    if (!tryMpegts(channel.streamUrl)) tryHLS(channel.streamUrl);
-  } else {
-    tryHLS(channel.streamUrl);
-  }
+        if (channel.streamUrl.includes('/live/') && channel.streamUrl.endsWith('.m3u8')) {
+          if (tryMpegTs(channel.streamUrl.replace(/\.m3u8$/, '.ts'))) return;
+        }
+
+        if (data.type === Hls.ErrorTypes.NETWORK_ERROR && netRetries < 1) {
+          netRetries++;
+          setTimeout(() => {
+            if (hls === hlsInstance) hlsInstance.startLoad();
+          }, 1200);
+          return;
+        }
+
+        if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+          hlsInstance.recoverMediaError();
+          return;
+        }
+
+        destroyAllPlayers();
+        showPlaybackError('The upstream broadcaster may be offline or region-restricted. Try switching routes or selecting another channel.');
+      });
+    } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+      state.activeEngine = 'Native HLS';
+      updatePlayerUI();
+      videoEl.src = finalSrc;
+      videoEl.addEventListener('loadedmetadata', attemptVideoPlay, { once: true });
+      videoEl.addEventListener('error', () => showPlaybackError('Unable to open native HLS stream.'), { once: true });
+    } else {
+      showPlaybackError('HLS video streaming is not supported in this browser.');
+    }
+  };
+
+  startPlayback();
+  renderAllViews();
 }
 
-
-function playVideo() {
+function attemptVideoPlay() {
   if (!videoEl) return;
+  videoEl.muted = state.isMuted;
+  videoEl.volume = state.isMuted ? 0 : Math.min(1, state.volume / 100);
+
   const p = videoEl.play();
-  if (p) {
-    p.then(() => onStreamActive()).catch(() => {
-      videoEl.muted = true;
+  if (p && typeof p.then === 'function') {
+    p.then(onStreamLive).catch(() => {
       state.isMuted = true;
-      videoEl.play().then(onStreamActive).catch(() => {
+      videoEl.muted = true;
+      videoEl.play().then(onStreamLive).catch(() => {
         state.isPlaying = false;
         state.isLoading = false;
+        setOverlay('paused');
         updatePlayerUI();
       });
     });
   }
 }
 
-function onStreamActive() {
+function onStreamLive() {
   state.isPlaying = true;
   state.streamActive = true;
   state.isLoading = false;
   if (videoEl) videoEl.style.opacity = '1';
   setOverlay('none');
-  if (streamTitleCard) streamTitleCard.classList.remove('hidden');
-  if (state.isMuted && unmutePrompt) unmutePrompt.classList.remove('hidden');
-  startTelemetry();
+  if (unmutePrompt) unmutePrompt.classList.toggle('hidden', !state.isMuted);
   updatePlayerUI();
-  startCanvasViz();
+  wakePlayerHud();
+  startAmbientSampler();
 }
 
-function showError(msg) {
+function showPlaybackError(msg) {
   state.streamActive = false;
   state.isLoading = false;
-  state.playbackError = msg;
+  if (videoEl) videoEl.style.opacity = '0';
+  if (unmutePrompt) unmutePrompt.classList.add('hidden');
   const errEl = document.getElementById('error-msg');
   if (errEl) errEl.textContent = msg;
   setOverlay('error');
-  if (videoEl) videoEl.style.opacity = '0';
-  if (streamTitleCard) streamTitleCard.classList.add('hidden');
-  if (unmutePrompt) unmutePrompt.classList.add('hidden');
+  if (playerShell) playerShell.classList.remove('idle');
+  updatePlayerUI();
 }
 
-// ─── VLC PLAYER CONTROLS ───────────────────────────────────────────────────────
+// ─── PLAYER CONTROLS ──────────────────────────────────────────────────────────
 function togglePlay() {
   if (!videoEl) return;
-  state.isPlaying = !state.isPlaying;
-  if (state.isPlaying) {
+  if (videoEl.paused) {
+    state.isPlaying = true;
     videoEl.play().catch(() => {});
     setOverlay('none');
   } else {
+    state.isPlaying = false;
     videoEl.pause();
     setOverlay('paused');
   }
   updatePlayerUI();
-}
-
-function stopStream() {
-  if (!videoEl) return;
-  videoEl.pause();
-  videoEl.currentTime = 0;
-  state.isPlaying = false;
-  setOverlay('paused');
-  updatePlayerUI();
+  wakePlayerHud();
 }
 
 function prevChannel() {
-  const idx = CHANNELS.findIndex(c => c.id === state.selectedChannel.id);
-  const prevIdx = (idx - 1 + CHANNELS.length) % CHANNELS.length;
-  selectChannel(CHANNELS[prevIdx].id);
+  const list = getFilteredChannels();
+  const pool = list.length > 0 ? list : CHANNELS;
+  const idx = pool.findIndex(c => c.id === state.selectedChannel.id);
+  const prevIdx = idx === -1 ? 0 : (idx - 1 + pool.length) % pool.length;
+  loadChannel(pool[prevIdx]);
 }
 
 function nextChannel() {
-  const idx = CHANNELS.findIndex(c => c.id === state.selectedChannel.id);
-  const nextIdx = (idx + 1) % CHANNELS.length;
-  selectChannel(CHANNELS[nextIdx].id);
+  const list = getFilteredChannels();
+  const pool = list.length > 0 ? list : CHANNELS;
+  const idx = pool.findIndex(c => c.id === state.selectedChannel.id);
+  const nextIdx = idx === -1 ? 0 : (idx + 1) % pool.length;
+  loadChannel(pool[nextIdx]);
 }
 
 function toggleMute() {
   if (!videoEl) return;
   state.isMuted = !state.isMuted;
+  if (!state.isMuted && state.volume === 0) state.volume = 80;
   videoEl.muted = state.isMuted;
-  videoEl.volume = state.isMuted ? 0 : Math.min(1.0, state.volume / 100);
-  if (!state.isMuted && unmutePrompt) unmutePrompt.classList.add('hidden');
+  videoEl.volume = state.isMuted ? 0 : Math.min(1, state.volume / 100);
+  if (unmutePrompt) unmutePrompt.classList.toggle('hidden', !state.isMuted || !state.streamActive);
   updatePlayerUI();
 }
 
@@ -826,13 +987,15 @@ function unmute() {
   if (state.isMuted) toggleMute();
 }
 
-function setVolumeLevel(vol) {
-  state.volume = Number(vol);
+function setVolumeLevel(val) {
+  const num = Math.max(0, Math.min(100, Number(val)));
+  state.volume = num;
+  state.isMuted = num === 0;
   if (videoEl) {
-    videoEl.volume = Math.min(1.0, state.volume / 100);
-    state.isMuted = (state.volume === 0);
+    videoEl.volume = num / 100;
     videoEl.muted = state.isMuted;
   }
+  if (unmutePrompt && !state.isMuted) unmutePrompt.classList.add('hidden');
   updatePlayerUI();
 }
 
@@ -840,507 +1003,802 @@ function refreshStream() {
   loadChannel(state.selectedChannel);
 }
 
+function toggleProxyMode() {
+  const order = ['auto', 'proxy', 'direct'];
+  const next = order[(order.indexOf(state.routeMode) + 1) % order.length];
+  state.routeMode = next;
+  const label = next === 'auto' ? 'Auto' : next === 'proxy' ? 'Edge Relay' : 'Direct';
+  showToast(`Network route: ${label}`);
+  loadChannel(state.selectedChannel);
+}
+
+function cycleAspectRatio() {
+  if (!videoEl) return;
+  state.aspectIndex = (state.aspectIndex + 1) % 2;
+  const isFill = state.aspectIndex === 1;
+  videoEl.style.objectFit = isFill ? 'cover' : 'contain';
+  const pill = document.getElementById('aspect-pill-btn');
+  if (pill) pill.textContent = isFill ? 'Fill' : '16:9';
+  showToast(isFill ? 'Video fit: Fill crop' : 'Video fit: Original 16:9');
+}
+
+function toggleTheaterMode() {
+  state.theaterMode = !state.theaterMode;
+  document.getElementById('studio-workspace')?.classList.toggle('theater-mode', state.theaterMode);
+}
+
+async function togglePip() {
+  if (!videoEl) return;
+  try {
+    if (document.pictureInPictureElement) await document.exitPictureInPicture();
+    else if (document.pictureInPictureEnabled) await videoEl.requestPictureInPicture();
+  } catch {
+    showToast('Wait for video stream to begin before opening Picture-in-Picture');
+  }
+}
+
+function goFullscreen() {
+  const target = playerShell || videoEl;
+  if (!target) return;
+  if (!document.fullscreenElement) target.requestFullscreen?.().catch(() => {});
+  else document.exitFullscreen?.().catch(() => {});
+}
+
 function toggleCodecInfo() {
-  const modal = document.getElementById('vlc-codec-modal');
-  if (modal) modal.classList.toggle('hidden');
+  document.getElementById('vlc-codec-modal')?.classList.toggle('hidden');
+  wakePlayerHud();
 }
 
 function copyStreamMrl() {
-  if (!state.selectedChannel) return;
-  navigator.clipboard.writeText(state.selectedChannel.streamUrl).then(() => {
+  const url = state.selectedChannel?.streamUrl;
+  if (!url) return;
+  navigator.clipboard?.writeText(url).then(() => {
     const btn = document.getElementById('copy-mrl-btn');
     if (btn) {
-      btn.textContent = 'Copied!';
-      setTimeout(() => btn.textContent = 'Copy MRL', 2000);
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = 'Copy URL'; }, 1800);
     }
+    showToast('Stream HLS/M3U8 URL copied');
   });
+}
+
+function toggleFavoriteCurrent() {
+  const id = state.selectedChannel?.id;
+  if (!id) return;
+  const exists = state.favorites.includes(id);
+  state.favorites = exists
+    ? state.favorites.filter(x => x !== id)
+    : [...state.favorites, id];
+  saveFavorites(state.favorites);
+  showToast(exists ? `Removed from Saved Channels` : `Saved ${state.selectedChannel.name}`);
+  updatePlayerUI();
+  renderAllViews();
 }
 
 function updatePlayerUI() {
   const ch = state.selectedChannel;
-  const vlcTitle = document.getElementById('vlc-channel-title');
-  if (vlcTitle) vlcTitle.textContent = `VLC media player — ${ch.name}`;
+  if (!ch) return;
 
-  const vlcEngine = document.getElementById('vlc-engine-badge');
-  if (vlcEngine) vlcEngine.textContent = state.activeEngine;
+  const resShort = (ch.resolution || '1080p').split(' ')[0];
+  const hudName = document.getElementById('hud-channel-name');
+  if (hudName) hudName.textContent = ch.name;
 
-  const resBadge = document.getElementById('res-badge');
-  if (resBadge) resBadge.textContent = ch.resolution || '1080p HD';
-
-  const streamCat = document.getElementById('stream-cat');
-  if (streamCat) streamCat.textContent = (ch.category || 'Sports').toUpperCase() + ' Group';
-
-  const streamName = document.getElementById('stream-name');
-  if (streamName) streamName.textContent = ch.name;
-
-  const streamDetail = document.getElementById('stream-detail');
-  if (streamDetail) streamDetail.textContent = ch.nowPlayingDetails || ch.nowPlaying;
+  const hudPill = document.getElementById('hud-engine-pill');
+  if (hudPill) hudPill.textContent = `${resShort} · ${state.activeEngine}`;
 
   const ppBtn = document.getElementById('play-pause-btn');
   if (ppBtn) {
     ppBtn.innerHTML = state.isPlaying
-      ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`
-      : `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>`;
+      ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`
+      : `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+  }
+
+  const muteBtn = document.getElementById('mute-btn');
+  if (muteBtn) {
+    muteBtn.innerHTML = (state.isMuted || state.volume === 0)
+      ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>`
+      : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
   }
 
   const volSlider = document.getElementById('vlc-vol-slider');
   if (volSlider) volSlider.value = state.isMuted ? 0 : state.volume;
 
-  const volText = document.getElementById('vlc-vol-text');
-  if (volText) volText.textContent = state.isMuted ? '0%' : `${state.volume}%`;
+  const routeLabel = state.routeMode === 'auto'
+    ? `Route: Auto${state.usingProxyNow ? ' (Relay)' : ''}`
+    : state.routeMode === 'proxy'
+      ? 'Route: Relay'
+      : 'Route: Direct';
+  const proxyBtn = document.getElementById('proxy-pill-btn');
+  if (proxyBtn) proxyBtn.textContent = routeLabel;
 
-  const nowPlayingInfo = document.getElementById('now-playing-info');
-  if (nowPlayingInfo) nowPlayingInfo.textContent = ch.name;
+  const npEmblem = document.getElementById('np-emblem');
+  if (npEmblem) npEmblem.innerHTML = renderEmblemHtml(ch, false);
 
-  const tunerChName = document.getElementById('tuner-ch-name');
-  if (tunerChName) tunerChName.textContent = ch.name;
+  const npTitle = document.getElementById('now-playing-info');
+  if (npTitle) npTitle.textContent = ch.name;
 
-  const tunerBrVal = document.getElementById('tuner-br-val');
-  if (tunerBrVal) tunerBrVal.textContent = ch.bitrate || '5.0 Mbps';
+  const npCat = document.getElementById('np-category');
+  if (npCat) npCat.textContent = ch.category || 'Live';
 
-  // Codec modal fields
+  const npRes = document.getElementById('np-res');
+  if (npRes) npRes.textContent = ch.resolution || '1080p HD';
+
+  const npProg = document.getElementById('np-program');
+  if (npProg) npProg.textContent = ch.nowPlaying || 'Live Broadcast';
+
+  const npUpNextWrap = document.getElementById('np-upnext-wrap');
+  const npUpNext = document.getElementById('np-upnext');
+  if (npUpNextWrap && npUpNext) {
+    if (ch.nextPlaying) {
+      npUpNextWrap.style.display = '';
+      npUpNext.textContent = ch.nextPlaying;
+    } else {
+      npUpNextWrap.style.display = 'none';
+    }
+  }
+
+  const isFav = state.favorites.includes(ch.id);
+  const favBtn = document.getElementById('btn-fav-current');
+  const favLabel = document.getElementById('fav-btn-label');
+  if (favBtn) favBtn.classList.toggle('favorited', isFav);
+  if (favLabel) favLabel.textContent = isFav ? 'Saved' : 'Save';
+
+  const savedCountEl = document.getElementById('rail-saved-count');
+  if (savedCountEl) savedCountEl.textContent = String(state.favorites.length);
+
+  // Diagnostics
+  const cEng = document.getElementById('codec-engine');
+  if (cEng) cEng.textContent = state.activeEngine;
   const cRes = document.getElementById('codec-res');
-  if (cRes) cRes.textContent = ch.resolution || '1920x1080 Full HD';
+  if (cRes) cRes.textContent = ch.resolution || '1080p HD';
   const cBit = document.getElementById('codec-bitrate');
-  if (cBit) cBit.textContent = `~${state.bandwidth} Mbps`;
-  const cUa = document.getElementById('codec-ua');
-  if (cUa) cUa.textContent = ch.userAgent || 'VLC/3.0.18 LibVLC/3.0.18';
+  if (cBit) cBit.textContent = ch.bitrate || 'Adaptive';
+  const cRoute = document.getElementById('codec-route');
+  if (cRoute) cRoute.textContent = state.usingProxyNow ? 'Edge Relay' : 'Direct';
   const cMrl = document.getElementById('codec-mrl');
   if (cMrl) cMrl.textContent = ch.streamUrl;
 }
 
-// ─── TELEMETRY & BACKGROUND CANVAS ─────────────────────────────────────────────
-function startTelemetry() {
-  stopTelemetry();
-  telemetryInterval = setInterval(() => {
-    if (!state.isPlaying || !state.streamActive) return;
-    state.latency = Math.max(0.75, Math.min(1.4, +(state.latency + (Math.random() - .5) * .04).toFixed(2)));
-    const target = parseFloat(state.selectedChannel.bitrate) || 5.0;
-    state.bandwidth = Math.max(target - .4, Math.min(target + .4, +(state.bandwidth + (Math.random() - .5) * .2).toFixed(1)));
-    state.fps = Math.random() > .98 ? 59 : 60;
-    
-    const latVal = document.getElementById('latency-val');
-    if (latVal) latVal.textContent = state.latency;
-    const fpsVal = document.getElementById('fps-val');
-    if (fpsVal) fpsVal.textContent = state.fps;
-    const rateVal = document.getElementById('rate-val');
-    if (rateVal) rateVal.textContent = state.bandwidth;
-    const bufVal = document.getElementById('buffer-val');
-    if (bufVal) bufVal.textContent = state.bufferState.toFixed(1);
-  }, 1500);
-}
+// ─── SPOTLIGHT SHELF, YOUTUBE TV TIMELINE MATRIX & DOCK ──────────────────────
+const FILTER_TABS = ['All', 'Saved', 'Sports', 'Bangla', 'Hindi/Urdu', 'News', 'Cinema', 'Family'];
 
-function stopTelemetry() {
-  if (telemetryInterval) { clearInterval(telemetryInterval); telemetryInterval = null; }
-}
-
-function startCanvasViz() {
-  if (canvasAnimId) cancelAnimationFrame(canvasAnimId);
-  if (!canvasBg) return;
-  const ctx = canvasBg.getContext('2d');
-  if (!ctx) return;
-  let w, h, off = 0;
-  const resize = () => {
-    w = canvasBg.width = canvasBg.parentElement?.clientWidth || 640;
-    h = canvasBg.height = canvasBg.parentElement?.clientHeight || 360;
-  };
-  resize();
-
-  const draw = () => {
-    ctx.fillStyle = 'rgba(10,10,14,0.25)';
-    ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgba(249,115,22,0.12)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    for (let x = 0; x < w; x++) {
-      const y = h/2 + Math.sin(x * 0.012 + off) * 35;
-      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-    off += 0.025;
-    canvasAnimId = requestAnimationFrame(draw);
-  };
-  draw();
-}
-
-function goFullscreen() {
-  const vp = document.getElementById('player-vp');
-  const el = vp || videoEl;
-  if (!el) return;
-  if (!document.fullscreenElement) {
-    el.requestFullscreen().catch(() => {});
-  } else {
-    document.exitFullscreen().catch(() => {});
-  }
-}
-
-// ─── TUNER DECK CONSOLE & CHANNEL GRID ─────────────────────────────────────────
-const EPG_CATEGORIES = ['All', 'Sports', 'Bangla', 'Hindi/Urdu', 'News', 'Movies', 'Kids'];
-
-function renderCategories() {
-  const grid = document.getElementById('cat-grid');
-  if (!grid) return;
-  grid.innerHTML = CATEGORIES.map(cat => `
-    <div class="cat-card ${state.activeCategory === cat.id ? 'active' : ''}"
-      onclick="selectCategory('${cat.id}')" data-cat="${cat.id}">
-      <div class="cat-icon" style="background:${cat.bg};color:${cat.color};border-color:${cat.border}">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 3z"/></svg>
-      </div>
-      <div class="cat-name">${cat.label}</div>
-      <div class="cat-count">${cat.count}</div>
-      <div class="cat-footer">
-        <span>TUNE VLC DECK</span>
-        <svg class="cat-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </div>
-    </div>`).join('');
-}
-
-function selectCategory(id) {
-  state.activeCategory = id;
-  setEpgTab(id);
-  const playerSec = document.getElementById('player') || document.getElementById('hero');
-  if (playerSec) playerSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function renderEpgTabs() {
-  const tabs = document.getElementById('epg-tabs');
-  if (!tabs) return;
-  tabs.innerHTML = EPG_CATEGORIES.map(cat => {
-    const count = cat === 'All'
-      ? CHANNELS.length
-      : CHANNELS.filter(c => c.category.toLowerCase() === cat.toLowerCase() || (cat.toLowerCase() === 'sports' && (c.category === 'sports' || c.category === 'cricket'))).length;
-    return `
-      <button class="cat-tab ${state.activeCategory === cat ? 'active' : ''}"
-        data-epgtab="${cat}" onclick="setEpgTab('${cat}')">
-        ${cat} <span style="font-size:.65rem;opacity:.7;margin-left:4px">(${count})</span>
-      </button>`;
-  }).join('');
-}
-
-function setEpgTab(cat) {
-  state.activeCategory = cat;
-  document.querySelectorAll('.cat-tab').forEach(el => {
-    el.classList.toggle('active', el.dataset.epgtab === cat);
-  });
-  renderChannelGrid();
+function matchesCategory(ch, cat) {
+  if (cat === 'All') return true;
+  if (cat === 'Saved') return state.favorites.includes(ch.id);
+  return (ch.category || '').toLowerCase() === cat.toLowerCase();
 }
 
 function getFilteredChannels() {
-  const q = state.searchQuery.toLowerCase();
+  const q = state.searchQuery.trim().toLowerCase();
   return CHANNELS.filter(ch => {
-    const catMatch = state.activeCategory === 'All' ||
-      ch.category.toLowerCase() === state.activeCategory.toLowerCase() ||
-      (state.activeCategory.toLowerCase() === 'sports' && (ch.category.toLowerCase() === 'sports' || ch.category.toLowerCase() === 'cricket')) ||
-      (state.activeCategory.toLowerCase() === 'hindi/urdu' && ch.category === 'hindi');
-    const searchMatch = !q || ch.name.toLowerCase().includes(q) || (ch.nowPlaying && ch.nowPlaying.toLowerCase().includes(q));
-    return catMatch && searchMatch;
+    if (!matchesCategory(ch, state.activeCategory)) return false;
+    if (!q) return true;
+    return (
+      ch.name.toLowerCase().includes(q) ||
+      (ch.nowPlaying && ch.nowPlaying.toLowerCase().includes(q)) ||
+      (ch.category && ch.category.toLowerCase().includes(q))
+    );
   });
 }
 
-function renderChannelGrid() {
-  const grid = document.getElementById('channel-grid');
-  if (!grid) return;
-  const channels = getFilteredChannels();
-  if (channels.length === 0) {
-    grid.innerHTML = `<div class="no-channels" style="grid-column:1/-1;text-align:center;padding:3rem 1rem">
-      <p style="font-size:.9rem;font-weight:700;color:#f97316;margin-bottom:.25rem">No channels found in this category</p>
-      <p style="font-size:.75rem;color:#6b7280">Try selecting "All" or search another team/channel.</p>
-    </div>`;
-    return;
-  }
-  grid.innerHTML = channels.map(ch => {
-    const sel = ch.id === state.selectedChannel.id;
+function renderRailCategories() {
+  const container = document.getElementById('rail-categories');
+  if (!container) return;
+
+  container.innerHTML = RAIL_CATEGORIES.map(cat => {
+    const count = CHANNELS.filter(c => matchesCategory(c, cat.id)).length;
+    const isActive = state.activeCategory === cat.id;
     return `
-      <div class="channel-card ${sel ? 'selected' : ''}" onclick="selectChannel('${ch.id}')" style="${sel ? 'border-color:#f97316;background:#14141c;' : ''}">
-        <div class="channel-row">
-          <div class="channel-logo-wrap">
-            <img class="channel-logo" src="${ch.logoUrl}" alt="${ch.name}"
-              onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
-            <div class="channel-logo-fallback" style="display:none">${ch.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}</div>
-          </div>
-          <div class="channel-meta">
-            <div class="channel-name">${ch.name}</div>
-            <div class="channel-cat" style="color:#f97316">${ch.category.toUpperCase()} • VLC Stream</div>
-          </div>
-          <div class="channel-status">
-            ${sel
-              ? `<div class="playing-badge" style="color:#f97316;border-color:rgba(249,115,22,.3);background:rgba(249,115,22,.1)">PLAYING</div>`
-              : `<button class="play-btn" title="Tune Channel" style="background:#1a1a24"><svg viewBox="0 0 24 24" fill="currentColor" width="11" height="11"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>`
-            }
-          </div>
-        </div>
-        <div class="epg-box">
-          <div class="epg-now">${ch.nowPlaying}</div>
-          <div class="epg-progress"><div class="epg-fill" style="width:${ch.nowPlayingProgress || 50}%;background:linear-gradient(90deg,#f97316,#ea580c)"></div></div>
-          ${ch.nextPlaying ? `<div class="epg-next"><strong>NEXT:</strong> ${ch.nextPlaying}</div>` : ''}
-        </div>
-        <div class="channel-res" style="color:#f97316">${ch.resolution || '1080p HD'}</div>
-      </div>`;
+      <button type="button" class="rail-item ${isActive ? 'active' : ''}" onclick="handleRailCategory('${cat.id}')">
+        <span class="rail-icon" aria-hidden="true">${cat.icon}</span>
+        <span class="rail-text">${escapeHtml(cat.label)}</span>
+        <span class="rail-badge">${count}</span>
+      </button>
+    `;
   }).join('');
 }
 
-function selectChannel(id) {
+function renderFilterPills() {
+  const dockTabs = document.getElementById('dock-tabs');
+  const epgTabs = document.getElementById('epg-tabs');
+
+  const html = FILTER_TABS.map(cat => {
+    const count = CHANNELS.filter(ch => matchesCategory(ch, cat)).length;
+    if (cat === 'Saved' && count === 0 && state.activeCategory !== 'Saved') return '';
+    const isActive = state.activeCategory === cat;
+    return `<button type="button" class="filter-pill ${isActive ? 'active' : ''}" onclick="setCategoryFilter('${cat}')">${escapeHtml(cat)} (${count})</button>`;
+  }).join('');
+
+  if (dockTabs) dockTabs.innerHTML = html;
+  if (epgTabs) epgTabs.innerHTML = html;
+}
+
+function renderSpotlightShelf() {
+  const rail = document.getElementById('spotlight-rail');
+  if (!rail) return;
+
+  const featured = CHANNELS.filter(c => c.featured);
+  rail.innerHTML = featured.map(ch => {
+    const active = ch.id === state.selectedChannel?.id;
+    const bg = ch.spotlightBg || `linear-gradient(135deg, ${ch.theme?.[0] || '#1e293b'}, #09090b)`;
+    return `
+      <button type="button" class="spot-card ${active ? 'active' : ''}" style="background:${bg}" onclick="selectChannelAndWatch('${ch.id}')">
+        <div class="spot-top">
+          <span class="spot-live-pill"><span class="live-dot"></span>${active ? 'WATCHING' : 'LIVE'}</span>
+          <span class="spot-net-tag">${escapeHtml(ch.mark ? `${ch.mark[0]} ${ch.mark[1]}` : ch.name)}</span>
+        </div>
+        <div class="spot-bottom">
+          <div class="spot-program">${escapeHtml(ch.nowPlaying)}</div>
+          <div class="spot-meta-row">
+            <span>${escapeHtml(ch.name)}</span>
+            <span>${escapeHtml(ch.resolution || '1080p HD')}</span>
+          </div>
+          <div class="spot-progress">
+            <div class="spot-progress-fill" style="width:${ch.nowPlayingProgress || 50}%"></div>
+          </div>
+        </div>
+      </button>
+    `;
+  }).join('');
+}
+
+function scrollShelf(dir) {
+  const rail = document.getElementById('spotlight-rail');
+  if (!rail) return;
+  rail.scrollBy({ left: dir * 640, behavior: 'smooth' });
+}
+
+function renderDockList(filtered) {
+  const listEl = document.getElementById('dock-list');
+  const countEl = document.getElementById('dock-count');
+  if (countEl) countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'channel' : 'channels'}`;
+  if (!listEl) return;
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div style="padding:2.5rem 1rem;text-align:center;color:var(--text-muted);font-size:0.8125rem">No matching channels.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(ch => {
+    const active = ch.id === state.selectedChannel?.id;
+    const resTag = (ch.resolution || 'HD').includes('4K') ? '4K' : 'HD';
+    return `
+      <button type="button" class="dock-item ${active ? 'active' : ''}" onclick="tuneChannelInPlace('${ch.id}')" role="option" aria-selected="${active}">
+        ${renderEmblemHtml(ch, true)}
+        <span class="dock-meta">
+          <span class="dock-ch-name">${escapeHtml(ch.name)}</span>
+          <span class="dock-ch-sub">${escapeHtml(ch.nowPlaying)}</span>
+        </span>
+        ${active
+          ? `<span class="eq-bars" aria-label="Playing"><span></span><span></span><span></span></span>`
+          : `<span class="dock-hd">${resTag}</span>`
+        }
+      </button>
+    `;
+  }).join('');
+}
+
+function formatSlotTime(dateObj) {
+  return dateObj.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+
+function renderTimeRuler() {
+  const ruler = document.getElementById('epg-time-ruler');
+  const clockLabel = document.getElementById('live-clock-label');
+  if (!ruler) return;
+
+  const now = new Date();
+  if (clockLabel) {
+    clockLabel.textContent = `ON AIR · ${formatSlotTime(now)}`;
+  }
+
+  const slot1 = new Date(now);
+  slot1.setMinutes(now.getMinutes() < 30 ? 0 : 30, 0, 0);
+  const slot2 = new Date(slot1.getTime() + 30 * 60000);
+  const slot3 = new Date(slot1.getTime() + 60 * 60000);
+
+  ruler.innerHTML = `
+    <div class="ruler-ch-head">NETWORK</div>
+    <div class="ruler-slots">
+      <div class="ruler-slot"><span class="live-dot"></span>NOW (${formatSlotTime(slot1)})</div>
+      <div class="ruler-slot">${formatSlotTime(slot2)}</div>
+      <div class="ruler-slot later-slot">${formatSlotTime(slot3)}</div>
+    </div>
+  `;
+}
+
+function renderEpgMatrix(filtered) {
+  const body = document.getElementById('epg-matrix-body');
+  if (!body) return;
+
+  if (filtered.length === 0) {
+    body.innerHTML = `<div style="padding:3rem 1.5rem;text-align:center;color:var(--text-secondary)">No channels match your current filter.</div>`;
+    return;
+  }
+
+  body.innerHTML = filtered.map(ch => {
+    const sel = ch.id === state.selectedChannel?.id;
+    const pct = Math.max(12, Math.min(94, Number(ch.nowPlayingProgress) || 50));
+    return `
+      <div class="matrix-row ${sel ? 'selected' : ''}" onclick="selectChannelAndWatch('${ch.id}')">
+        <div class="matrix-ch-cell">
+          ${renderEmblemHtml(ch, true)}
+          <div class="matrix-ch-info">
+            <div class="matrix-ch-name">${escapeHtml(ch.name)}</div>
+            <div class="matrix-ch-sub">${escapeHtml(ch.category)} · ${escapeHtml(ch.resolution || '1080p HD')}</div>
+          </div>
+        </div>
+
+        <div class="matrix-programs">
+          <div class="prog-slot on-now">
+            <div class="prog-tag">${sel ? '● PLAYING NOW' : '● LIVE'}</div>
+            <div class="prog-title">${escapeHtml(ch.nowPlaying)}</div>
+            <div class="prog-mini-bar"><div class="prog-mini-fill" style="width:${pct}%"></div></div>
+          </div>
+
+          <div class="prog-slot">
+            <div class="prog-tag">UP NEXT</div>
+            <div class="prog-title">${escapeHtml(ch.nextPlaying || 'Live Broadcast Continuation')}</div>
+          </div>
+
+          <div class="prog-slot later-slot">
+            <div class="prog-tag">LATER</div>
+            <div class="prog-title">${escapeHtml(ch.laterPlaying || 'Scheduled Programming')}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderEpgCards(filtered) {
+  const grid = document.getElementById('channel-grid');
+  if (!grid) return;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1;padding:3rem;text-align:center;color:var(--text-secondary)">No channels match your filter.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(ch => {
+    const sel = ch.id === state.selectedChannel?.id;
+    const pct = Math.max(10, Math.min(95, Number(ch.nowPlayingProgress) || 50));
+    return `
+      <article class="epg-card ${sel ? 'selected' : ''}" onclick="selectChannelAndWatch('${ch.id}')">
+        <div class="epg-card-top">
+          <div class="epg-ch-left">
+            ${renderEmblemHtml(ch, true)}
+            <div style="min-width:0">
+              <h3 class="epg-ch-title">${escapeHtml(ch.name)}</h3>
+              <p class="epg-ch-cat">${escapeHtml(ch.category)} · ${escapeHtml(ch.resolution || '1080p HD')}</p>
+            </div>
+          </div>
+          <span class="epg-status-pill">${sel ? 'Playing' : 'Tune'}</span>
+        </div>
+
+        <div class="epg-schedule-box">
+          <div class="epg-now-title">${escapeHtml(ch.nowPlaying)}</div>
+          <div class="epg-bar"><div class="epg-bar-fill" style="width:${pct}%"></div></div>
+          <div class="epg-next-row">Up next: ${escapeHtml(ch.nextPlaying || '24/7 Live Feed')}</div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function setGuideView(mode) {
+  state.guideView = mode;
+  document.getElementById('view-btn-matrix')?.classList.toggle('active', mode === 'matrix');
+  document.getElementById('view-btn-cards')?.classList.toggle('active', mode === 'cards');
+  document.getElementById('epg-matrix-wrap')?.classList.toggle('hidden', mode !== 'matrix');
+  document.getElementById('channel-grid')?.classList.toggle('hidden', mode !== 'cards');
+}
+
+function renderAllViews() {
+  const filtered = getFilteredChannels();
+  renderRailCategories();
+  renderFilterPills();
+  renderSpotlightShelf();
+  renderDockList(filtered);
+  renderTimeRuler();
+  renderEpgMatrix(filtered);
+  renderEpgCards(filtered);
+}
+
+function setCategoryFilter(cat) {
+  state.activeCategory = cat;
+  renderAllViews();
+}
+
+function syncSearch(val) {
+  state.searchQuery = val || '';
+  const globalInput = document.getElementById('global-search-input');
+  const guideInput = document.getElementById('channel-search');
+  if (globalInput && globalInput.value !== state.searchQuery) globalInput.value = state.searchQuery;
+  if (guideInput && guideInput.value !== state.searchQuery) guideInput.value = state.searchQuery;
+  renderAllViews();
+}
+
+function tuneChannelInPlace(id) {
+  const ch = CHANNELS.find(c => c.id === id);
+  if (ch) loadChannel(ch);
+}
+
+function selectChannelAndWatch(id) {
   const ch = CHANNELS.find(c => c.id === id);
   if (!ch) return;
   loadChannel(ch);
-  const hero = document.getElementById('hero');
-  if (hero) hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  renderChannelGrid();
+  document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function filterChannels() {
-  const input = document.getElementById('channel-search');
-  state.searchQuery = input ? input.value : '';
-  renderChannelGrid();
+// ─── M3U WORKBENCH ────────────────────────────────────────────────────────────
+function setM3uBanner(type, message) {
+  const errEl = document.getElementById('m3u-error');
+  const okEl = document.getElementById('m3u-success');
+  if (errEl) {
+    errEl.classList.toggle('hidden', type !== 'error');
+    if (type === 'error') errEl.textContent = message;
+  }
+  if (okEl) {
+    okEl.classList.toggle('hidden', type !== 'success');
+    if (type === 'success') okEl.textContent = message;
+  }
 }
 
-// ─── M3U PARSER, APK DOWNLOAD, FAQ ─────────────────────────────────────────────
+function parseM3uText(text) {
+  const lines = text.split(/\r?\n/);
+  const list = [];
+  let cur = {};
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    if (line.startsWith('#EXTINF:')) {
+      const commaIdx = line.lastIndexOf(',');
+      const name = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : '';
+      const groupMatch = line.match(/group-title="([^"]+)"/i) || line.match(/category="([^"]+)"/i);
+      const uaMatch = line.match(/http-user-agent="([^"]+)"/i) || line.match(/user-agent="([^"]+)"/i);
+      const refMatch = line.match(/http-referrer="([^"]+)"/i) || line.match(/referrer="([^"]+)"/i);
+
+      cur = {
+        ...cur,
+        name: name || cur.name || `Stream ${list.length + 1}`,
+        category: groupMatch ? groupMatch[1] : (cur.category || 'Custom'),
+        userAgent: uaMatch ? uaMatch[1] : cur.userAgent,
+        referrer: refMatch ? refMatch[1] : cur.referrer
+      };
+    } else if (line.startsWith('#EXTVLCOPT:')) {
+      const opt = line.slice(11).trim();
+      if (opt.toLowerCase().startsWith('http-user-agent=')) cur.userAgent = opt.slice(16).trim();
+      else if (opt.toLowerCase().startsWith('http-referrer=')) cur.referrer = opt.slice(14).trim();
+    } else if (/^https?:\/\//i.test(line)) {
+      list.push({
+        name: cur.name || `Live Stream ${list.length + 1}`,
+        url: line,
+        category: cur.category || 'Custom',
+        userAgent: cur.userAgent,
+        referrer: cur.referrer
+      });
+      cur = {};
+    }
+  }
+  return list;
+}
+
+async function parseM3u() {
+  const input = document.getElementById('m3u-input');
+  const btn = document.getElementById('parse-btn');
+  if (!input) return;
+
+  const raw = input.value.trim();
+  if (!raw) {
+    setM3uBanner('error', 'Paste #EXTM3U content, enter a playlist URL, or upload an .m3u file first.');
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Parsing…';
+  }
+  setM3uBanner('none', '');
+
+  try {
+    let content = raw;
+    const isSingleUrl = /^https?:\/\/\S+$/i.test(raw) && !raw.includes('\n');
+    if (isSingleUrl && /\.(m3u|txt)(\?|$)/i.test(raw)) {
+      let res;
+      try {
+        res = await fetch(raw);
+      } catch {
+        res = await fetch(`${location.origin}/api/proxy?url=${encodeURIComponent(raw)}`);
+      }
+      if (!res || !res.ok) throw new Error('Could not fetch remote M3U playlist URL.');
+      content = await res.text();
+    }
+
+    const channels = parseM3uText(content);
+    if (!channels.length) throw new Error('No playable http/https streams found in input.');
+
+    state.parsedChannels = channels;
+    state.parsedGroup = 'All';
+    renderParsedSection();
+    setM3uBanner('success', `Loaded ${channels.length} ${channels.length === 1 ? 'stream' : 'streams'} into local session. Click any item below to play.`);
+  } catch (err) {
+    setM3uBanner('error', err.message || 'Unable to parse M3U playlist.');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Parse & Load';
+    }
+  }
+}
+
+function handleM3uFileUpload(event) {
+  const file = event.target?.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const input = document.getElementById('m3u-input');
+    const nameLabel = document.querySelector('.editor-filename');
+    if (nameLabel) nameLabel.textContent = file.name;
+    if (input && typeof reader.result === 'string') {
+      input.value = reader.result;
+      parseM3u();
+    }
+  };
+  reader.readAsText(file);
+}
+
 function loadSampleM3u() {
-  const inp = document.getElementById('m3u-input');
-  if (inp) {
-    inp.value = SAMPLE_M3U;
+  const input = document.getElementById('m3u-input');
+  const nameLabel = document.querySelector('.editor-filename');
+  if (nameLabel) nameLabel.textContent = 'demo-streams.m3u8';
+  if (input) {
+    input.value = SAMPLE_M3U;
     parseM3u();
   }
 }
 
-function parseM3u() {
+function clearM3u() {
   const input = document.getElementById('m3u-input');
-  if (!input) return;
-  const text = input.value.trim();
-  if (!text) return;
-  const btn = document.getElementById('parse-btn');
-  if (btn) { btn.textContent = 'Parsing Playlist...'; btn.disabled = true; }
-
-  setTimeout(() => {
-    try {
-      const lines = text.split('\n');
-      const channels = [];
-      let cur = {};
-      for (const line of lines) {
-        const t = line.trim();
-        if (!t) continue;
-        if (t.startsWith('#EXTINF:')) {
-          const commaIdx = t.lastIndexOf(',');
-          const name = commaIdx !== -1 ? t.slice(commaIdx + 1).trim() : 'Unnamed Channel';
-          const logoMatch = t.match(/tvg-logo="([^"]+)"/) || t.match(/logo="([^"]+)"/);
-          const groupMatch = t.match(/group-title="([^"]+)"/) || t.match(/category="([^"]+)"/);
-          cur = { name, logo: logoMatch?.[1], category: groupMatch?.[1] || 'Uncategorized' };
-        } else if (t.startsWith('http://') || t.startsWith('https://')) {
-          if (cur.name) { cur.url = t; channels.push(cur); cur = {}; }
-        }
-      }
-      if (!channels.length) throw new Error('No valid channel streams found.');
-      state.parsedChannels = channels;
-      state.parsedGroup = 'All';
-      renderParsedSection();
-    } catch (e) {
-      alert(e.message || 'M3U Parse Error');
-    } finally {
-      if (btn) { btn.textContent = 'Parse M3U Playlist'; btn.disabled = false; }
-    }
-  }, 500);
+  if (input) input.value = '';
+  state.parsedChannels = [];
+  document.getElementById('parsed-section')?.classList.add('hidden');
+  setM3uBanner('none', '');
 }
 
 function renderParsedSection() {
   const sec = document.getElementById('parsed-section');
   if (!sec) return;
   sec.classList.remove('hidden');
-  const groups = ['All', ...new Set(state.parsedChannels.map(c => c.category || 'Uncategorized'))];
+
+  const countLabel = document.getElementById('parsed-count-label');
+  if (countLabel) countLabel.textContent = `${state.parsedChannels.length} streams ready in local memory`;
+
+  const groups = ['All', ...Array.from(new Set(state.parsedChannels.map(c => c.category || 'Custom')))];
   const gTabs = document.getElementById('group-tabs');
   if (gTabs) {
-    gTabs.innerHTML = groups.map(g =>
-      `<button class="group-tab ${g === state.parsedGroup ? 'active' : ''}" onclick="setParsedGroup('${g}')">${g}</button>`
-    ).join('');
+    gTabs.innerHTML = groups.map(g => `
+      <button type="button" class="filter-pill ${g === state.parsedGroup ? 'active' : ''}" onclick="setParsedGroup('${escapeHtml(g)}')">${escapeHtml(g)}</button>
+    `).join('');
   }
-  renderParsedGrid();
-}
 
-function setParsedGroup(g) {
-  state.parsedGroup = g;
-  renderParsedSection();
-}
-
-function renderParsedGrid() {
   const grid = document.getElementById('parsed-grid');
   if (!grid) return;
+
   const filtered = state.parsedGroup === 'All'
     ? state.parsedChannels
-    : state.parsedChannels.filter(c => (c.category || 'Uncategorized') === state.parsedGroup);
+    : state.parsedChannels.filter(c => (c.category || 'Custom') === state.parsedGroup);
 
   grid.innerHTML = filtered.map((ch, i) => `
     <div class="parsed-card" onclick="playParsedChannel(${i})">
-      <div class="parsed-info">
-        <div>
-          <div class="parsed-name">${ch.name}</div>
-          <div class="parsed-group">${ch.category || 'Sports'} Group</div>
-        </div>
+      <div style="min-width:0">
+        <div class="parsed-name">${escapeHtml(ch.name)}</div>
+        <div class="parsed-group">${escapeHtml(ch.category || 'Custom')}</div>
       </div>
-      <button class="parsed-play" title="Play"><svg viewBox="0 0 24 24" fill="currentColor" width="11" height="11"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
-    </div>`).join('');
+      <span class="parsed-play" aria-hidden="true">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      </span>
+    </div>
+  `).join('');
+}
+
+function setParsedGroup(group) {
+  state.parsedGroup = group;
+  renderParsedSection();
 }
 
 function playParsedChannel(idx) {
   const filtered = state.parsedGroup === 'All'
     ? state.parsedChannels
-    : state.parsedChannels.filter(c => (c.category || 'Uncategorized') === state.parsedGroup);
-  const ch = filtered[idx];
-  if (!ch) return;
+    : state.parsedChannels.filter(c => (c.category || 'Custom') === state.parsedGroup);
+  const item = filtered[idx];
+  if (!item) return;
+
   loadChannel({
-    id: `custom-${Date.now()}`,
-    name: ch.name,
-    logoUrl: ch.logo || 'https://images.unsplash.com/photo-1540747737956-37872404a82a?w=400',
-    streamUrl: ch.url,
-    userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
-    category: 'custom',
-    isLive: true,
-    nowPlaying: 'Custom M3U Stream',
-    nowPlayingDetails: ch.url,
-    resolution: '1080p HD',
-    bitrate: '5.0 Mbps'
+    id: `m3u-${idx}-${Date.now()}`,
+    name: item.name,
+    mark: [item.name.slice(0, 4).toUpperCase(), 'M3U'],
+    theme: ['#2563eb', '#1e1b4b'],
+    streamUrl: item.url,
+    userAgent: item.userAgent || 'VLC/3.0.18 LibVLC/3.0.18',
+    referrer: item.referrer,
+    category: item.category || 'Custom',
+    nowPlaying: `${item.name} — Custom M3U Stream`,
+    nextPlaying: '',
+    resolution: 'Adaptive HD',
+    bitrate: 'Adaptive'
   });
-  const hero = document.getElementById('hero');
-  if (hero) hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-const DEFAULT_APK = 'https://www.dropbox.com/scl/fi/qpnkbk7mv0qqoe98xzjvr/Pro-TV-Plus.apk?rlkey=041bzkgs9eny4qcje1irbsbuq&st=s0d6pjp5&dl=1';
-
-function triggerApkDownload() {
-  window.location.href = DEFAULT_APK;
+// ─── APK METADATA, SETUP TABS & FAQ ───────────────────────────────────────────
+function copyApkLink() {
+  navigator.clipboard?.writeText(DROPBOX_DIRECT_APK).then(() => {
+    showToast('Direct Dropbox APK link copied to clipboard');
+  });
 }
 
-// ─── APK DOWNLOAD MODAL ────────────────────────────────────────────────────────
-function startDownload(e) {
-  if (e && e.preventDefault) e.preventDefault();
-  const modal = document.getElementById('dl-modal');
-  if (modal) modal.classList.add('open');
-  const dlStep = document.getElementById('dl-step');
-  const steps = ['Initializing secure tunnel...', 'Fetching APK mirror...', 'Validating package hash...', 'Starting download...'];
-  let i = 0;
-  const interval = setInterval(() => {
-    if (dlStep) dlStep.textContent = steps[i] || 'Complete!';
-    i++;
-    if (i >= steps.length) { clearInterval(interval); window.open(DEFAULT_APK, '_blank'); }
-  }, 600);
+function setStepTab(mode, btnEl) {
+  document.querySelectorAll('#step-tabs .seg-tab').forEach(btn => {
+    btn.classList.toggle('active', btn === btnEl);
+  });
+  const container = document.getElementById('step-content');
+  if (container && SETUP_STEPS[mode]) container.innerHTML = SETUP_STEPS[mode];
 }
 
-function closeDownload() {
-  const modal = document.getElementById('dl-modal');
-  if (modal) modal.classList.remove('open');
+function fetchAppUpdateMetadata() {
+  fetch('/api/app-update')
+    .then(r => (r.ok ? r.json() : null))
+    .then(data => {
+      if (!data || !data.versionName) return;
+
+      const verPill = document.getElementById('ver-pill');
+      if (verPill) verPill.textContent = `Android & Google TV · v${data.versionName}`;
+
+      const verCode = document.getElementById('ver-code');
+      if (verCode && data.versionCode) {
+        verCode.textContent = `Build ${data.versionCode} · Android 6.0+ · Fire TV`;
+      }
+
+      const notesText = (data.changelog || data.releaseNotes || '').trim();
+      const box = document.getElementById('update-info-box');
+      const verName = document.getElementById('ver-name');
+      const body = document.getElementById('changelog-body');
+      if (box && body && notesText) {
+        if (verName) verName.textContent = `v${data.versionName}`;
+        body.innerHTML = notesText
+          .split(/\r?\n/)
+          .map(l => l.replace(/^[•\-*]+\s*/, '').trim())
+          .filter(Boolean)
+          .map(l => `<div>&bull; ${escapeHtml(l)}</div>`)
+          .join('');
+        box.classList.remove('hidden');
+      }
+    })
+    .catch(() => {});
 }
-
-// ─── ASPECT RATIO & QUALITY ────────────────────────────────────────────────────
-const ASPECT_RATIOS = ['contain', 'cover', 'fill'];
-let aspectIdx = 0;
-
-function cycleAspectRatio() {
-  aspectIdx = (aspectIdx + 1) % ASPECT_RATIOS.length;
-  const v = videoEl;
-  if (!v) return;
-  const modes = { contain: 'contain', cover: 'cover', fill: '100% 100%' };
-  v.style.objectFit = modes[ASPECT_RATIOS[aspectIdx]] || 'contain';
-}
-
-function toggleQualityMenu() {
-  const menu = document.getElementById('quality-menu');
-  if (menu) menu.classList.toggle('open');
-}
-
-function setQuality(q) {
-  state.quality = q;
-  const label = document.getElementById('quality-label');
-  if (label) label.textContent = q;
-  toggleQualityMenu();
-}
-
-
 
 function renderFaq() {
-  const faqList = document.getElementById('faq-list');
-  if (!faqList) return;
-  faqList.innerHTML = FAQS.map((f, i) => `
-    <div class="faq-item" data-faq="${i}">
-      <button class="faq-q" onclick="toggleFaq(${i})">
-        ${f.q}
-        <div class="faq-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
-      </button>
-      <div class="faq-a">${f.a}</div>
-    </div>`).join('');
+  const list = document.getElementById('faq-list');
+  if (!list) return;
+
+  list.innerHTML = FAQS.map((item, idx) => {
+    const isOpen = state.openFaqIdx === idx;
+    return `
+      <div class="faq-item ${isOpen ? 'open' : ''}">
+        <button type="button" class="faq-q" onclick="toggleFaq(${idx})" aria-expanded="${isOpen}">
+          <span>${escapeHtml(item.q)}</span>
+          <span class="faq-chevron" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </span>
+        </button>
+        <div class="faq-a-wrap">
+          <div class="faq-a">${escapeHtml(item.a)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 function toggleFaq(idx) {
-  document.querySelectorAll('.faq-item').forEach((el, i) => {
-    el.classList.toggle('open', i === idx);
+  state.openFaqIdx = state.openFaqIdx === idx ? -1 : idx;
+  renderFaq();
+}
+
+// ─── NAVIGATION OBSERVERS & SHORTCUTS ─────────────────────────────────────────
+function initObserversAndShortcuts() {
+  const sections = ['watch', 'spotlight', 'channels', 'm3u', 'apk', 'faq'];
+  const chromeTabs = Array.from(document.querySelectorAll('.chrome-tab'));
+  const mobTabs = Array.from(document.querySelectorAll('.mob-tab'));
+
+  const observer = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const id = entry.target.id;
+        chromeTabs.forEach(t => t.classList.toggle('active', t.dataset.nav === id));
+        mobTabs.forEach(t => t.classList.toggle('active', t.dataset.mob === id));
+      });
+    },
+    { rootMargin: '-30% 0px -58% 0px' }
+  );
+
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) observer.observe(el);
   });
-}
 
-function closeMobileMenu() {
-  const nav = document.getElementById('mobile-nav');
-  if (nav) nav.classList.remove('open');
-}
-
-
-// ─── INITIALIZATION ────────────────────────────────────────────────────────────
-function init() {
-  const ham = document.getElementById('hamburger');
-  if (ham) {
-    ham.addEventListener('click', () => {
-      const nav = document.getElementById('mobile-nav');
-      if (nav) nav.classList.toggle('open');
+  if (playerShell) {
+    ['mousemove', 'pointerdown', 'touchstart', 'focusin'].forEach(ev => {
+      playerShell.addEventListener(ev, wakePlayerHud, { passive: true });
+    });
+    playerShell.addEventListener('mouseleave', () => {
+      if (state.isPlaying && state.streamActive) {
+        const codecOpen = !document.getElementById('vlc-codec-modal')?.classList.contains('hidden');
+        if (!codecOpen) playerShell.classList.add('idle');
+      }
     });
   }
 
-  // ── Scroll Reveal (fixes blank sections after hero) ──────────────────────────
-  const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        revealObserver.unobserve(entry.target);
+  if (videoEl) {
+    videoEl.addEventListener('click', togglePlay);
+  }
+
+  document.addEventListener('keydown', e => {
+    const tag = (e.target?.tagName || '').toLowerCase();
+    const isTyping = tag === 'input' || tag === 'textarea' || e.target?.isContentEditable;
+
+    if (e.key === 'Escape') {
+      document.getElementById('vlc-codec-modal')?.classList.add('hidden');
+      closeMobileRail();
+      if (isTyping) e.target.blur();
+      return;
+    }
+
+    if (isTyping || e.metaKey || e.ctrlKey || e.altKey) return;
+
+    if (e.key === '/') {
+      e.preventDefault();
+      document.getElementById('global-search-input')?.focus();
+    } else if (e.key === ' ' || e.key.toLowerCase() === 'k') {
+      if (tag !== 'button' && tag !== 'a') {
+        e.preventDefault();
+        togglePlay();
       }
-    });
-  }, { threshold: 0.07, rootMargin: '0px 0px -40px 0px' });
+    } else if (e.key.toLowerCase() === 'm') {
+      toggleMute();
+    } else if (e.key.toLowerCase() === 'f') {
+      goFullscreen();
+    } else if (e.key.toLowerCase() === 't') {
+      toggleTheaterMode();
+    } else if (e.key === '[') {
+      prevChannel();
+    } else if (e.key === ']') {
+      nextChannel();
+    }
+  });
+}
 
-  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+function init() {
+  const yearEl = document.getElementById('copy-year');
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-  // ── Hero stat counters ────────────────────────────────────────────────────────
-  const counterObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      const el = entry.target;
-      const target = parseInt(el.dataset.target, 10);
-      const duration = 1800;
-      const start = performance.now();
-      const tick = (now) => {
-        const progress = Math.min((now - start) / duration, 1);
-        const ease = 1 - Math.pow(1 - progress, 3);
-        el.textContent = Math.round(ease * target).toLocaleString();
-        if (progress < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-      counterObserver.unobserve(el);
-    });
-  }, { threshold: 0.5 });
+  const stepContent = document.getElementById('step-content');
+  if (stepContent) stepContent.innerHTML = SETUP_STEPS.mobile;
 
-  document.querySelectorAll('.hs-val[data-target]').forEach(el => counterObserver.observe(el));
-
-  // ── Live viewer count fluctuation ─────────────────────────────────────────────
-  setInterval(() => {
-    state.liveViewers += Math.floor((Math.random() - 0.45) * 80);
-    state.liveViewers = Math.max(12000, Math.min(18000, state.liveViewers));
-    const fmt = state.liveViewers.toLocaleString();
-    const vc = document.getElementById('viewer-count');
-    if (vc) vc.textContent = fmt;
-    const vcm = document.getElementById('viewer-count-mobile');
-    if (vcm) vcm.textContent = fmt;
-  }, 3500);
-
-  renderCategories();
-  renderEpgTabs();
-  renderChannelGrid();
   renderFaq();
+  initObserversAndShortcuts();
+  fetchAppUpdateMetadata();
+  setInterval(renderTimeRuler, 30000);
 
-  // Load first channel on startup
+  const hashMatch = location.hash.match(/\?q=([^&]+)/);
+  if (hashMatch) syncSearch(decodeURIComponent(hashMatch[1]));
+
   loadChannel(CHANNELS[0]);
 }
 
 document.addEventListener('DOMContentLoaded', init);
-

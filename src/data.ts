@@ -475,7 +475,7 @@ export const POPULAR_CHANNELS: Channel[] = [
     id: 'bbc-news',
     name: 'BBC News',
     logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/BBC_News_2022.svg/512px-BBC_News_2022.svg.png',
-    streamUrl: 'https://test-streams.mux.dev/x36xhg/main.m3u8',
+    streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
     category: 'news',
     isLive: true,
@@ -537,7 +537,7 @@ export const POPULAR_CHANNELS: Channel[] = [
     id: 'ary-digital',
     name: 'ARY Digital',
     logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/ARY_Digital_Logo.svg/512px-ARY_Digital_Logo.svg.png',
-    streamUrl: 'https://test-streams.mux.dev/x36xhg/main.m3u8',
+    streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
     userAgent: 'VLC/3.0.18 LibVLC/3.0.18',
     category: 'Hindi/Urdu',
     isLive: true,
@@ -618,7 +618,7 @@ export const FAQS: FaqItem[] = [
   }
 ];
 
-export const APK_DOWNLOAD_URL = "https://github.com/shakilemon73/my-m3u-playlist/raw/refs/heads/main/releases/download/app-release.apk";
+export const APK_DOWNLOAD_URL = "https://www.dropbox.com/scl/fi/qpnkbk7mv0qqoe98xzjvr/Pro-TV-Plus.apk?rlkey=041bzkgs9eny4qcje1irbsbuq&st=s0d6pjp5&dl=1";
 
 // Cloudflare Pages guidelines
 export const CLOUDFLARE_DEVICES_GUIDE = `
