@@ -37,32 +37,62 @@ export default function M3uParser({ onSelectChannel }: M3uParserProps) {
   const [isLoadingPlaylists, setIsLoadingPlaylists] = useState(false);
   const [selectedPlaylistId, setSelectedPlaylistId] = useState<string | null>(null);
 
-  // Helper to parse M3U text locally to channels
-  const parseM3uTextToChannels = (text: string): any[] => {
-    const lines = text.split('\n');
-    const channels: any[] = [];
-    let currentItem: any = {};
+  // Helper to parse M3U text locally (supports #EXTVLCOPT and #EXTHTTP headers)
+  const parseM3uTextToChannels = (text: string): M3uChannel[] => {
+    const lines = text.split(/\r?\n/);
+    const channels: M3uChannel[] = [];
+    let currentItem: Partial<M3uChannel> = {};
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
+      if (!line) continue;
 
       if (line.startsWith('#EXTINF:')) {
         const commaIndex = line.lastIndexOf(',');
         const name = commaIndex !== -1 ? line.substring(commaIndex + 1).trim() : 'Unnamed Channel';
 
-        const logoMatch = line.match(/tvg-logo="([^"]+)"/) || line.match(/logo="([^"]+)"/);
-        const logo = logoMatch ? logoMatch[1] : undefined;
+        const logoMatch = line.match(/tvg-logo="([^"]+)"/i) || line.match(/logo="([^"]+)"/i);
+        const logo = logoMatch ? logoMatch[1] : currentItem.logo;
 
-        const groupMatch = line.match(/group-title="([^"]+)"/) || line.match(/category="([^"]+)"/);
-        const category = groupMatch ? groupMatch[1] : 'Uncategorized';
+        const groupMatch = line.match(/group-title="([^"]+)"/i) || line.match(/category="([^"]+)"/i);
+        const category = groupMatch ? groupMatch[1] : currentItem.category || 'Uncategorized';
 
-        currentItem = { name, logo, category };
-      } else if (line.startsWith('http://') || line.startsWith('https://')) {
-        if (currentItem.name) {
-          currentItem.url = line;
-          channels.push(currentItem);
-          currentItem = {};
+        const uaMatch = line.match(/http-user-agent="([^"]+)"/i) || line.match(/user-agent="([^"]+)"/i);
+        const refMatch = line.match(/http-referrer="([^"]+)"/i) || line.match(/referrer="([^"]+)"/i);
+
+        currentItem = {
+          ...currentItem,
+          name,
+          logo,
+          category,
+          userAgent: uaMatch ? uaMatch[1] : currentItem.userAgent,
+          referrer: refMatch ? refMatch[1] : currentItem.referrer,
+        };
+      } else if (line.startsWith('#EXTVLCOPT:')) {
+        const opt = line.substring(11).trim();
+        if (opt.toLowerCase().startsWith('http-user-agent=')) {
+          currentItem.userAgent = opt.substring(16).trim();
+        } else if (opt.toLowerCase().startsWith('http-referrer=')) {
+          currentItem.referrer = opt.substring(14).trim();
         }
+      } else if (line.startsWith('#EXTHTTP:')) {
+        try {
+          const parsed = JSON.parse(line.substring(9).trim());
+          if (parsed['User-Agent']) currentItem.userAgent = parsed['User-Agent'];
+          if (parsed['Referer']) currentItem.referrer = parsed['Referer'];
+        } catch {
+          // ignore malformed JSON
+        }
+      } else if (line.startsWith('http://') || line.startsWith('https://')) {
+        channels.push({
+          name: currentItem.name || `Stream #${channels.length + 1}`,
+          url: line,
+          logo: currentItem.logo,
+          category: currentItem.category || 'Uncategorized',
+          userAgent: currentItem.userAgent,
+          referrer: currentItem.referrer,
+        });
+        currentItem = {};
       }
     }
     return channels;
@@ -273,42 +303,17 @@ export default function M3uParser({ onSelectChannel }: M3uParserProps) {
   };
 
 
-  // Direct client-side parsing fallback
+  // Direct client-side parsing fallback (reuses parseM3uTextToChannels)
   const parseM3uContents = (text: string) => {
     setIsParsing(true);
     setError(null);
     setSuccess(null);
     setFailedLogos({});
     setSelectedPlaylistId(null);
-    
+
     setTimeout(() => {
       try {
-        const lines = text.split('\n');
-        const channels: M3uChannel[] = [];
-        let currentItem: Partial<M3uChannel> = {};
-
-        for (let i = 0; i < lines.length; i++) {
-          const line = lines[i].trim();
-
-          if (line.startsWith('#EXTINF:')) {
-            const commaIndex = line.lastIndexOf(',');
-            const name = commaIndex !== -1 ? line.substring(commaIndex + 1).trim() : 'Unnamed Channel';
-
-            const logoMatch = line.match(/tvg-logo="([^"]+)"/) || line.match(/logo="([^"]+)"/);
-            const logo = logoMatch ? logoMatch[1] : undefined;
-
-            const groupMatch = line.match(/group-title="([^"]+)"/) || line.match(/category="([^"]+)"/);
-            const category = groupMatch ? groupMatch[1] : 'Uncategorized';
-
-            currentItem = { name, logo, category };
-          } else if (line.startsWith('http://') || line.startsWith('https://')) {
-            if (currentItem.name) {
-              currentItem.url = line;
-              channels.push(currentItem as M3uChannel);
-              currentItem = {};
-            }
-          }
-        }
+        const channels = parseM3uTextToChannels(text);
 
         if (channels.length === 0) {
           throw new Error('No valid channel streams or #EXTINF markers identified in the input text.');
@@ -322,7 +327,7 @@ export default function M3uParser({ onSelectChannel }: M3uParserProps) {
       } finally {
         setIsParsing(false);
       }
-    }, 600);
+    }, 200);
   };
 
   const handleTrySample = () => {
@@ -342,7 +347,9 @@ export default function M3uParser({ onSelectChannel }: M3uParserProps) {
       nowPlaying: 'Custom Playlist Channel',
       nowPlayingDetails: `Source URL: ${m3uChan.url}`,
       resolution: 'Adaptive stream',
-      bitrate: 'VBR'
+      bitrate: 'VBR',
+      userAgent: m3uChan.userAgent,
+      referrer: m3uChan.referrer,
     };
 
     // Save played channel to backend history database

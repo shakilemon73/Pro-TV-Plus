@@ -11,6 +11,8 @@ export interface Channel {
   nowPlayingProgress?: number; // 0 to 100
   resolution?: string; // e.g. "1080p Ultra HD"
   bitrate?: string; // e.g. "4.5 Mbps"
+  userAgent?: string;
+  referrer?: string;
 }
 
 export interface FaqItem {
@@ -23,5 +25,6 @@ export interface M3uChannel {
   url: string;
   logo?: string;
   category?: string;
+  userAgent?: string;
+  referrer?: string;
 }
-

@@ -1,7 +1,9 @@
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
+import { Readable } from 'stream';
 import { createServer as createViteServer } from 'vite';
+import { handleStreamProxy } from './shared/streamProxy';
 
 // Helper to resolve relative URLs
 function resolveUrl(relative: string, base: string): string {
@@ -122,81 +124,52 @@ async function startServer() {
     next();
   });
 
-  // HLS stream proxy to bypass browser Mixed-Content (HTTP on HTTPS) and CORS blocks
+  // Stream proxy (HLS + continuous MPEG-TS/FLV) with sequential single-connection UA rotation
   app.get('/api/proxy', async (req, res) => {
-    const targetUrl = req.query.url as string;
-    if (!targetUrl) {
-      return res.status(400).send('Missing url parameter');
-    }
+    const controller = new AbortController();
+    const onClose = () => {
+      if (!res.writableEnded) controller.abort();
+    };
+    res.on('close', onClose);
 
     try {
-      // Set up options for the fetch call
-      const response = await fetch(targetUrl, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-          'Referer': new URL(targetUrl).origin,
+      const callerHeaders = new Headers();
+      for (const [key, value] of Object.entries(req.headers)) {
+        if (typeof value === 'string') callerHeaders.set(key, value);
+      }
+
+      const fullUrl = `${req.protocol}://${req.get('host') || 'localhost'}${req.originalUrl}`;
+      const proxyRes = await handleStreamProxy(fullUrl, callerHeaders, controller.signal);
+
+      res.status(proxyRes.status);
+      proxyRes.headers.forEach((value, key) => {
+        if (key.toLowerCase() !== 'transfer-encoding') {
+          res.setHeader(key, value);
         }
       });
 
-      if (!response.ok) {
-        return res.status(response.status).send(`Failed to fetch target stream: ${response.statusText}`);
+      if (!proxyRes.body) {
+        return res.end();
       }
 
-      const contentType = response.headers.get('content-type') || '';
-      
-      // If it's an M3U8 playlist, we rewrite relative URLs inside it to keep them proxied
-      if (targetUrl.includes('.m3u8') || contentType.includes('application/mpegurl') || contentType.includes('application/x-mpegurl') || contentType.includes('vnd.apple.mpegurl')) {
-        const bodyText = await response.text();
-        const lines = bodyText.split(/\r?\n/);
-        
-        const rewrittenLines = lines.map(line => {
-          const trimmed = line.trim();
-          if (!trimmed) return line;
-          
-          // Comment line
-          if (trimmed.startsWith('#')) {
-            // Check if there are URIs inside attributes, e.g. URI="something.m3u8"
-            if (trimmed.includes('URI=')) {
-              return trimmed.replace(/URI="([^"]+)"/g, (match, p1) => {
-                const absUrl = resolveUrl(p1, targetUrl);
-                return `URI="/api/proxy?url=${encodeURIComponent(absUrl)}"`;
-              });
-            }
-            return line;
-          }
-          
-          // It's a stream URL line (either relative or absolute)
-          const absoluteUrl = resolveUrl(trimmed, targetUrl);
-          return `/api/proxy?url=${encodeURIComponent(absoluteUrl)}`;
-        });
-
-        res.setHeader('Content-Type', 'application/x-mpegURL');
-        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-        return res.send(rewrittenLines.join('\n'));
-      } else {
-        // It's a binary segment (like .ts chunk) or other media file - pipe it back
-        const arrayBuffer = await response.arrayBuffer();
-        const buffer = Buffer.from(arrayBuffer);
-        
-        // Pass through content-type and cache-control headers if available
-        if (contentType) {
-          res.setHeader('Content-Type', contentType);
-        } else if (targetUrl.includes('.ts')) {
-          res.setHeader('Content-Type', 'video/mp2t');
+      const nodeStream = Readable.fromWeb(proxyRes.body as any);
+      nodeStream.on('error', (err) => {
+        if (!controller.signal.aborted) {
+          console.error('Proxy stream pipe error:', err.message);
         }
-        
-        const cacheControl = response.headers.get('cache-control');
-        if (cacheControl) {
-          res.setHeader('Cache-Control', cacheControl);
-        } else {
-          res.setHeader('Cache-Control', 'public, max-age=86400');
-        }
-        
-        return res.send(buffer);
-      }
+        if (!res.headersSent) res.status(502);
+        res.end();
+      });
+      nodeStream.pipe(res);
     } catch (error: any) {
-      console.error('Error proxying HLS stream:', error);
-      return res.status(500).send(`Proxy connection failed: ${error.message}`);
+      if (!controller.signal.aborted) {
+        console.error('Error proxying stream:', error);
+      }
+      if (!res.headersSent) {
+        res.status(500).send(`Proxy connection failed: ${error?.message || 'Unknown error'}`);
+      } else {
+        res.end();
+      }
     }
   });
 
