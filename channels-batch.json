@@ -1,0 +1,210 @@
+{
+  "instructions": "Edit streamUrl values below and run: npm run update-channels",
+  "channels": [
+    {
+      "id": "bein-sports-xtra-hd",
+      "name": "beIN Sports Xtra HD",
+      "streamUrl": "https://bein-esp-xumo.amagi.tv/playlistR1080p.m3u8"
+    },
+    {
+      "id": "bein-sports",
+      "name": "beIN Sports 1 HD",
+      "streamUrl": "http://ua.online24.pm/play/1101/350B326FB34F4B8/video.m3u8"
+    },
+    {
+      "id": "star-sports-1-in",
+      "name": "Star Sports 1 HD",
+      "streamUrl": "http://5dtv.cc:8080/live/gagan/1234/167575.m3u8"
+    },
+    {
+      "id": "sony-ten-1-hd",
+      "name": "Sony Sports Ten 1",
+      "streamUrl": "http://5dtv.cc:8080/live/gagan/1234/380720.m3u8"
+    },
+    {
+      "id": "tapmad",
+      "name": "Tapmad Sports HD",
+      "streamUrl": "https://bpl24middleeast.akamaized.net/hls/live/2109311/j15klM//master.m3u8"
+    },
+    {
+      "id": "fifa-live",
+      "name": "FIFA+ World Feed",
+      "streamUrl": "https://andro.226503.xyz/checklist/androstreamlivebs1.m3u8"
+    },
+    {
+      "id": "star-sports-select-1",
+      "name": "Star Sports Select 1",
+      "streamUrl": "http://5dtv.cc:8080/live/gagan/1234/167578.m3u8"
+    },
+    {
+      "id": "star-sports-2-hd",
+      "name": "Star Sports 2 HD",
+      "streamUrl": "http://5dtv.cc:8080/live/gagan/1234/167576.m3u8"
+    },
+    {
+      "id": "star-sports-2-hindi-hd",
+      "name": "Star Sports Hindi HD",
+      "streamUrl": "http://5dtv.cc:8080/live/gagan/1234/167574.m3u8"
+    },
+    {
+      "id": "star-sports-3-hd",
+      "name": "Star Sports 3",
+      "streamUrl": "http://5dtv.cc:8080/live/gagan/1234/167577.m3u8"
+    },
+    {
+      "id": "star-sports-tamil-1",
+      "name": "Star Sports 1 Tamil",
+      "streamUrl": "http://5dtv.cc:8080/live/gagan/1234/392965.m3u8"
+    },
+    {
+      "id": "willow-cricket-in",
+      "name": "Willow Cricket HD",
+      "streamUrl": "http://line.dndnscloud.ru/live/f956994304/de7dd50f24/487787.ts"
+    },
+    {
+      "id": "willow-xtra",
+      "name": "Willow Xtra",
+      "streamUrl": "http://27.124.71.27/Willow_Extra/index.m3u8"
+    },
+    {
+      "id": "astro-cricket-hd",
+      "name": "Astro Cricket HD",
+      "streamUrl": "http://line.dndnscloud.ru/live/f956994304/de7dd50f24/741859.ts"
+    },
+    {
+      "id": "sports-18-4k",
+      "name": "Sports18 4K",
+      "streamUrl": "http://5dtv.cc:8080/live/gagan/1234/382205.m3u8"
+    },
+    {
+      "id": "sony-ten-2-hd",
+      "name": "Sony Sports Ten 2",
+      "streamUrl": "http://5dtv.cc:8080/live/gagan/1234/380721.m3u8"
+    },
+    {
+      "id": "sony-ten-3-hd",
+      "name": "Sony Sports Ten 3",
+      "streamUrl": "http://5dtv.cc:8080/live/gagan/1234/380722.m3u8"
+    },
+    {
+      "id": "sony-ten-5-hd",
+      "name": "Sony Sports Ten 5",
+      "streamUrl": "http://5dtv.cc:8080/live/gagan/1234/380724.m3u8"
+    },
+    {
+      "id": "dd-sports",
+      "name": "DD Sports",
+      "streamUrl": "http://5dtv.cc:8080/live/gagan/1234/167588.m3u8"
+    },
+    {
+      "id": "somoy-tv",
+      "name": "Somoy TV Live",
+      "streamUrl": "https://live.thebosstv.com:30443/dwlive/Somoy-TV/chunks.m3u8"
+    },
+    {
+      "id": "jamuna-tv",
+      "name": "Jamuna Television",
+      "streamUrl": "https://tvsen6.aynaott.com/KGdZEdA7qQ43dmPkgk1j/index.m3u8?e=1784102531&u=ee5437a7-c16b-4700-b317-a41b77d5cba9&token=d17e86aa2e6745043e84e0547d4fb69a"
+    },
+    {
+      "id": "zee-bangla",
+      "name": "Zee Bangla HD",
+      "streamUrl": "http://line.dndnscloud.ru/live/f956994304/de7dd50f24/1173096.ts"
+    },
+    {
+      "id": "star-jalsha",
+      "name": "Star Jalsha HD",
+      "streamUrl": "http://line.dndnscloud.ru/live/f956994304/de7dd50f24/281675.ts"
+    },
+    {
+      "id": "ary-digital",
+      "name": "ARY Digital HD",
+      "streamUrl": "http://line.dndnscloud.ru/live/f956994304/de7dd50f24/292814.ts"
+    },
+    {
+      "id": "hum-tv",
+      "name": "Hum TV HD",
+      "streamUrl": "http://line.dndnscloud.ru/live/f956994304/de7dd50f24/292952.ts"
+    },
+    {
+      "id": "colors-tv",
+      "name": "Colors TV HD",
+      "streamUrl": "http://line.dndnscloud.ru/live/f956994304/de7dd50f24/281280.ts"
+    },
+    {
+      "id": "bbc-news",
+      "name": "BBC News World",
+      "streamUrl": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+    },
+    {
+      "id": "cnn",
+      "name": "CNN International",
+      "streamUrl": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8"
+    },
+    {
+      "id": "discovery",
+      "name": "Discovery Channel HD",
+      "streamUrl": "https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"
+    },
+    {
+      "id": "nat-geo",
+      "name": "National Geographic",
+      "streamUrl": "https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"
+    },
+    {
+      "id": "star-sports-1-hindi",
+      "name": "IN: STAR SPORTS 1 Hindi",
+      "streamUrl": "http://5dtv.cc:8080/live/gagan/1234/167573.m3u8"
+    },
+    {
+      "id": "ten-cricket",
+      "name": "CRI: Ten Cricket",
+      "streamUrl": "http://5dtv.cc:8080/live/gagan/1234/167587.m3u8"
+    },
+    {
+      "id": "willow-cricket-hd",
+      "name": "IN: Willow Cricket HD",
+      "streamUrl": "http://line.dndnscloud.ru/live/f956994304/de7dd50f24/487787.ts"
+    },
+    {
+      "id": "sony-ten-4-hd",
+      "name": "IN | SONY TEN 4 HD",
+      "streamUrl": "http://5dtv.cc:8080/live/gagan/1234/167595.m3u8"
+    },
+    {
+      "id": "1sports",
+      "name": "IN: 1SPORTS",
+      "streamUrl": "http://5dtv.cc:8080/live/gagan/1234/167586.m3u8"
+    },
+    {
+      "id": "star-sports-1-hd",
+      "name": "IN | Star Sports 1 HD",
+      "streamUrl": "http://5dtv.cc:8080/live/gagan/1234/167575.m3u8"
+    },
+    {
+      "id": "willow-sports",
+      "name": "Willow Sports",
+      "streamUrl": "http://line.dndnscloud.ru/live/f956994304/de7dd50f24/689572.ts"
+    },
+    {
+      "id": "star-sports-select-2",
+      "name": "IN | STAR SPORTS SELECT 2",
+      "streamUrl": "http://line.dndnscloud.ru/live/f956994304/de7dd50f24/843541.ts"
+    },
+    {
+      "id": "a-sports-live",
+      "name": "A Sports",
+      "streamUrl": "http://103.151.60.204:881/A-Sports/video.m3u8"
+    },
+    {
+      "id": "ptv-sports-live-feed",
+      "name": "PTV Sports",
+      "streamUrl": "http://line.dndnscloud.ru/live/f956994304/de7dd50f24/689571.ts"
+    },
+    {
+      "id": "geo-news",
+      "name": "Geo News",
+      "streamUrl": "https://playertest.longtailvideo.com/adaptive/art-of-motion/manifest.m3u8"
+    }
+  ]
+}

@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "node server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "update-channels": "node scripts/update-channels.mjs",
+    "check-channels": "node scripts/update-channels.mjs --check"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
