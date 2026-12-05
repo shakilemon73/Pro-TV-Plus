@@ -197,7 +197,7 @@ export default function VideoPlayer({
       video.addEventListener('loadeddata', onFrameReady, { once: true });
       video.addEventListener('playing', onFrameReady, { once: true });
       keyframeTimerRef.current = window.setTimeout(() => {
-        if (!cancelled && awaitingKeyframeRef.current && !video.paused) openKeyframeGate();
+        if (!cancelled && awaitingKeyframeRef.current && !video.paused && video.readyState >= 2) openKeyframeGate();
       }, 3500);
 
       video.play().catch(() => {
@@ -260,7 +260,8 @@ export default function VideoPlayer({
         playWithKeyframeGate();
         player.on(mpegts.Events.ERROR, () => {
           if (cancelled) return;
-          if (routeMode === 'auto' && !triedAlternate) {
+          const canTryDirectOnHttps = !(isHttps && isHttp && useProxyAttempt);
+          if (routeMode === 'auto' && !triedAlternate && canTryDirectOnHttps) {
             triedAlternate = true;
             useProxyAttempt = !useProxyAttempt;
             startStream();

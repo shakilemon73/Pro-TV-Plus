@@ -898,11 +898,12 @@ function loadChannel(channel) {
 
     videoEl.addEventListener('loadeddata', onFrameCheck);
     videoEl.addEventListener('playing', onFrameCheck);
-    // 3.5s audio-only fallback for radio feeds without a video track
+    // 3.5s audio-only fallback ONLY if media actually buffered (readyState >= 2)
     keyframeGateTimer = setTimeout(() => {
-      videoEl.removeEventListener('loadeddata', onFrameCheck);
-      videoEl.removeEventListener('playing', onFrameCheck);
-      releaseAudioGate();
+      if (token !== activeLoadToken || released) return;
+      if (videoEl.readyState >= 2 && !videoEl.paused) {
+        releaseAudioGate();
+      }
     }, 3500);
   };
 
@@ -1005,7 +1006,12 @@ function loadChannel(channel) {
 
       player.on(mpegts.Events.ERROR, () => {
         if (token !== activeLoadToken) return;
-        if (state.routeMode === 'auto' && !triedAlternateRoute) {
+        const canTryDirectOnHttps = !(
+          location.protocol === 'https:' &&
+          channel.streamUrl.startsWith('http://') &&
+          useProxyAttempt
+        );
+        if (state.routeMode === 'auto' && !triedAlternateRoute && canTryDirectOnHttps) {
           triedAlternateRoute = true;
           useProxyAttempt = !useProxyAttempt;
           startPlayback();
@@ -1162,6 +1168,8 @@ function onStreamLive() {
 }
 
 function showPlaybackError(msg) {
+  clearKeyframeGate();
+  state.isPlaying = false;
   state.streamActive = false;
   state.isLoading = false;
   if (videoEl) videoEl.style.opacity = '0';
