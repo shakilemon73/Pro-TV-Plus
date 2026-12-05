@@ -45,6 +45,15 @@ function safeOrigin(urlStr) {
   }
 }
 
+function isRawIpHost(urlStr) {
+  try {
+    const host = new URL(urlStr).hostname.replace(/^\[|\]$/g, '');
+    return /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(':');
+  } catch {
+    return false;
+  }
+}
+
 function buildAttempts(targetOrigin, customUa, customRef) {
   const attempts = [];
   const trimmedUa = customUa ? String(customUa).trim() : '';
@@ -242,10 +251,25 @@ export async function handleStreamProxy({
   }
 
   if (!activeResponse.ok && activeResponse.status !== 206) {
-    await activeResponse.body?.cancel().catch(() => {});
-    return new Response(`Upstream error: ${activeResponse.status} ${activeResponse.statusText}`, {
+    let detail = '';
+    if (activeResponse.status === 403) {
+      detail = await activeResponse.text().catch(() => '');
+    } else {
+      await activeResponse.body?.cancel().catch(() => {});
+    }
+    const isCfIpBlock =
+      isRawIpHost(activeResponse.url || targetUrl) ||
+      /1003|direct ip/i.test(detail);
+    const reasonHeaders = { ...PROXY_CORS_HEADERS };
+    if (isCfIpBlock) {
+      reasonHeaders['X-Proxy-Block'] = 'cloudflare-direct-ip';
+    }
+    const message = isCfIpBlock
+      ? 'Upstream error 403: Cloudflare Workers/Pages blocks outbound connections to bare IP addresses (including 302 redirects to IPs). Use an HTTPS/domain host or a Node relay (server.js).'
+      : `Upstream error: ${activeResponse.status} ${activeResponse.statusText}`;
+    return new Response(message, {
       status: activeResponse.status,
-      headers: PROXY_CORS_HEADERS,
+      headers: reasonHeaders,
     });
   }
 

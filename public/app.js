@@ -741,10 +741,28 @@ function getRamBufferProfile() {
   };
 }
 
+function getProxyEndpoint() {
+  const configured =
+    (typeof window !== 'undefined' && window.PROTV_PROXY_BASE) ||
+    document.querySelector('meta[name="protv-proxy-base"]')?.getAttribute('content') ||
+    (() => {
+      try {
+        return localStorage.getItem('protv_proxy_base') || '';
+      } catch {
+        return '';
+      }
+    })();
+  if (configured && /^https?:\/\//i.test(configured.trim())) {
+    const clean = configured.trim().replace(/\/+$/, '');
+    return clean.endsWith('/api/proxy') ? clean : `${clean}/api/proxy`;
+  }
+  return `${location.origin}/api/proxy`;
+}
+
 function buildProxiedUrl(rawUrl, channel) {
   const uaParam = channel?.userAgent ? `&ua=${encodeURIComponent(channel.userAgent)}` : '';
   const refParam = channel?.referrer ? `&ref=${encodeURIComponent(channel.referrer)}` : '';
-  return `${location.origin}/api/proxy?url=${encodeURIComponent(rawUrl)}${uaParam}${refParam}`;
+  return `${getProxyEndpoint()}?url=${encodeURIComponent(rawUrl)}${uaParam}${refParam}`;
 }
 
 function shouldStartWithProxy(rawUrl) {
@@ -993,7 +1011,16 @@ function loadChannel(channel) {
           startPlayback();
           return;
         }
-        showPlaybackError('This live broadcast feed did not respond or is temporarily offline.');
+        const rawIpHint =
+          location.protocol === 'https:' &&
+          useProxyAttempt &&
+          channel.streamUrl.startsWith('http://') &&
+          getProxyEndpoint().startsWith(location.origin)
+            ? ' Cloudflare Pages blocks HTTP streams that redirect to raw IP addresses (such as line.dndnscloud.ru). Use an HTTPS/domain stream or configure an external Node server.js relay.'
+            : '';
+        showPlaybackError(
+          `This live broadcast feed did not respond or is blocked by the edge relay.${rawIpHint}`
+        );
       });
       return true;
     };

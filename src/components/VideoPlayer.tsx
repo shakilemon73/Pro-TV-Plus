@@ -150,10 +150,28 @@ export default function VideoPlayer({
     let useProxyAttempt = routeMode === 'proxy' ? true : routeMode === 'direct' ? false : (isHttps && isHttp);
     let triedAlternate = false;
 
+    const getProxyEndpoint = () => {
+      const configured =
+        (typeof window !== 'undefined' && (window as any).PROTV_PROXY_BASE) ||
+        document.querySelector('meta[name="protv-proxy-base"]')?.getAttribute('content') ||
+        (() => {
+          try {
+            return window.localStorage.getItem('protv_proxy_base') || '';
+          } catch {
+            return '';
+          }
+        })();
+      if (typeof configured === 'string' && /^https?:\/\//i.test(configured.trim())) {
+        const clean = configured.trim().replace(/\/+$/, '');
+        return clean.endsWith('/api/proxy') ? clean : `${clean}/api/proxy`;
+      }
+      return `${window.location.origin}/api/proxy`;
+    };
+
     const buildProxyUrl = (rawUrl: string) => {
       const uaParam = channel.userAgent ? `&ua=${encodeURIComponent(channel.userAgent)}` : '';
       const refParam = channel.referrer ? `&ref=${encodeURIComponent(channel.referrer)}` : '';
-      return `${window.location.origin}/api/proxy?url=${encodeURIComponent(rawUrl)}${uaParam}${refParam}`;
+      return `${getProxyEndpoint()}?url=${encodeURIComponent(rawUrl)}${uaParam}${refParam}`;
     };
 
     const openKeyframeGate = () => {
@@ -249,7 +267,13 @@ export default function VideoPlayer({
             return;
           }
           clearKeyframeGate();
-          setPlaybackError('This live broadcast feed did not respond or is temporarily offline.');
+          const rawIpHint =
+            isHttps && isHttp && useProxyAttempt && getProxyEndpoint().startsWith(window.location.origin)
+              ? ' Cloudflare Pages blocks HTTP streams that redirect to raw IP addresses. Use an HTTPS/domain stream or configure an external Node server.js relay.'
+              : '';
+          setPlaybackError(
+            `This live broadcast feed did not respond or is blocked by the edge relay.${rawIpHint}`
+          );
           setIsLoading(false);
         });
         return true;
