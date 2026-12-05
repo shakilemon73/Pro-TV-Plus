@@ -1,15 +1,8 @@
 import express from 'express';
 import path from 'path';
+import { Readable } from 'stream';
 import { createServer as createViteServer } from 'vite';
-
-// Helper to resolve relative URLs
-function resolveUrl(relative: string, base: string): string {
-  try {
-    return new URL(relative, base).href;
-  } catch (e) {
-    return relative;
-  }
-}
+import { handleStreamProxy } from './shared/streamProxy.js';
 
 async function startServer() {
   const app = express();
@@ -26,98 +19,46 @@ async function startServer() {
     next();
   });
 
-  // HLS stream proxy to bypass browser Mixed-Content (HTTP on HTTPS) and CORS blocks
+  // Stream proxy (HLS + continuous MPEG-TS/FLV) with sequential single-connection UA rotation
   app.get('/api/proxy', async (req, res) => {
-    const targetUrl = req.query.url as string;
-    const customUa = (req.query.ua as string) || (req.headers['x-user-agent'] as string);
-    const customRef = (req.query.ref as string) || (req.headers['x-referer'] as string);
-
-    if (!targetUrl) {
-      return res.status(400).send('Missing url parameter');
-    }
+    const controller = new AbortController();
+    res.on('close', () => {
+      if (!res.writableEnded) controller.abort();
+    });
 
     try {
-      const activeUserAgent =
-        customUa ||
-        'VLC/3.0.18 LibVLC/3.0.18';
-
-      const reqHeaders: Record<string, string> = {
-        'User-Agent': activeUserAgent,
-        'Accept': '*/*',
-        'Accept-Language': 'en-US,en;q=0.9',
-        'Accept-Encoding': 'gzip, deflate, br',
-      };
-
-      if (customRef) {
-        reqHeaders['Referer'] = customRef;
+      const callerHeaders = new Headers();
+      for (const [key, value] of Object.entries(req.headers)) {
+        if (typeof value === 'string') callerHeaders.set(key, value);
       }
 
-      const response = await fetch(targetUrl, {
-        headers: reqHeaders,
+      const fullUrl = `${req.protocol}://${req.get('host') || 'localhost'}${req.originalUrl}`;
+      const proxyRes = await handleStreamProxy({
+        requestUrl: fullUrl,
+        method: req.method,
+        callerHeaders,
+        callerSignal: controller.signal,
+        proxyPrefix: '/api/proxy',
       });
 
-      if (!response.ok && response.status !== 206) {
-        return res.status(response.status).send(`Failed to fetch target stream: ${response.statusText}`);
-      }
+      res.status(proxyRes.status);
+      proxyRes.headers.forEach((value, key) => {
+        if (key.toLowerCase() !== 'transfer-encoding') res.setHeader(key, value);
+      });
+      if (!proxyRes.body) return res.end();
 
-      const contentType = response.headers.get('content-type') || '';
-      const uaParam = customUa ? `&ua=${encodeURIComponent(customUa)}` : '';
-      const refParam = customRef ? `&ref=${encodeURIComponent(customRef)}` : '';
-      
-      // If it's an M3U8 playlist, we rewrite relative URLs inside it to keep them proxied
-      if (targetUrl.includes('.m3u8') || targetUrl.includes('.m3u') || contentType.includes('application/mpegurl') || contentType.includes('application/x-mpegurl') || contentType.includes('vnd.apple.mpegurl')) {
-        const bodyText = await response.text();
-        const lines = bodyText.split(/\r?\n/);
-        
-        const rewrittenLines = lines.map(line => {
-          const trimmed = line.trim();
-          if (!trimmed) return line;
-          
-          // Comment line
-          if (trimmed.startsWith('#')) {
-            // Check if there are URIs inside attributes, e.g. URI="something.m3u8"
-            if (trimmed.includes('URI=')) {
-              return trimmed.replace(/URI="([^"]+)"/g, (match, p1) => {
-                const absUrl = resolveUrl(p1, targetUrl);
-                return `URI="/api/proxy?url=${encodeURIComponent(absUrl)}${uaParam}${refParam}"`;
-              });
-            }
-            return line;
-          }
-          
-          // It's a stream URL line (either relative or absolute)
-          const absoluteUrl = resolveUrl(trimmed, targetUrl);
-          return `/api/proxy?url=${encodeURIComponent(absoluteUrl)}${uaParam}${refParam}`;
-        });
-
-        res.setHeader('Content-Type', 'application/x-mpegURL');
-        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-        return res.send(rewrittenLines.join('\n'));
-      } else {
-        // It's a binary segment (like .ts chunk) or other media file - pipe it back
-        const arrayBuffer = await response.arrayBuffer();
-        const buffer = Buffer.from(arrayBuffer);
-        
-        if (contentType) {
-          res.setHeader('Content-Type', contentType);
-        } else if (targetUrl.includes('.ts')) {
-          res.setHeader('Content-Type', 'video/mp2t');
-        } else if (targetUrl.includes('.aac')) {
-          res.setHeader('Content-Type', 'audio/aac');
-        }
-        
-        const cacheControl = response.headers.get('cache-control');
-        if (cacheControl) {
-          res.setHeader('Cache-Control', cacheControl);
-        } else {
-          res.setHeader('Cache-Control', 'public, max-age=10');
-        }
-        
-        return res.send(buffer);
-      }
+      const nodeStream = Readable.fromWeb(proxyRes.body as any);
+      nodeStream.on('error', () => {
+        if (!res.headersSent) res.status(502);
+        res.end();
+      });
+      nodeStream.pipe(res);
     } catch (error: any) {
-      console.error('Error proxying HLS stream:', error);
-      return res.status(500).send(`Proxy connection failed: ${error.message}`);
+      if (!res.headersSent) {
+        res.status(500).send(`Proxy connection failed: ${error?.message || 'Unknown error'}`);
+      } else {
+        res.end();
+      }
     }
   });
 

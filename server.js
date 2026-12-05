@@ -1,16 +1,10 @@
 import express from 'express';
 import path from 'path';
+import { Readable } from 'stream';
 import { fileURLToPath } from 'url';
+import { handleStreamProxy } from './shared/streamProxy.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-function resolveUrl(relative, base) {
-  try {
-    return new URL(relative, base).href;
-  } catch {
-    return relative;
-  }
-}
 
 async function startServer() {
   const app = express();
@@ -27,73 +21,42 @@ async function startServer() {
 
   // ─── API ROUTES ──────────────────────────────────────────────────────────────
 
-  // HLS stream proxy — rewrites playlist URLs and pipes segments
+  // Stream proxy (HLS + continuous MPEG-TS/FLV) with sequential single-connection UA rotation
   app.get('/api/proxy', async (req, res) => {
-    const targetUrl = req.query.url;
-    const customUa = req.query.ua || req.headers['x-user-agent'];
-    const customRef = req.query.ref || req.headers['x-referer'];
-
-    if (!targetUrl) return res.status(400).send('Missing url parameter');
+    const controller = new AbortController();
+    res.on('close', () => {
+      if (!res.writableEnded) controller.abort();
+    });
 
     try {
-      const activeUserAgent =
-        customUa ||
-        'VLC/3.0.18 LibVLC/3.0.18';
-
-      const reqHeaders = {
-        'User-Agent': activeUserAgent,
-        'Accept': '*/*',
-        'Accept-Language': 'en-US,en;q=0.9',
-        'Accept-Encoding': 'gzip, deflate, br',
-      };
-
-      if (customRef) {
-        reqHeaders['Referer'] = customRef;
+      const callerHeaders = new Headers();
+      for (const [key, value] of Object.entries(req.headers)) {
+        if (typeof value === 'string') callerHeaders.set(key, value);
       }
-
-      const response = await fetch(targetUrl, {
-        headers: reqHeaders,
+      const fullUrl = `${req.protocol}://${req.get('host') || 'localhost'}${req.originalUrl}`;
+      const proxyRes = await handleStreamProxy({
+        requestUrl: fullUrl,
+        method: req.method,
+        callerHeaders,
+        callerSignal: controller.signal,
+        proxyPrefix: '/api/proxy',
       });
 
-      if (!response.ok && response.status !== 206) return res.status(response.status).send(`Upstream error: ${response.statusText}`);
+      res.status(proxyRes.status);
+      proxyRes.headers.forEach((value, key) => {
+        if (key.toLowerCase() !== 'transfer-encoding') res.setHeader(key, value);
+      });
+      if (!proxyRes.body) return res.end();
 
-      const contentType = response.headers.get('content-type') || '';
-      const isM3u8 = targetUrl.includes('.m3u8') || targetUrl.includes('.m3u') ||
-        contentType.includes('mpegurl') || contentType.includes('vnd.apple.mpegurl');
-
-      const uaParam = customUa ? `&ua=${encodeURIComponent(customUa)}` : '';
-      const refParam = customRef ? `&ref=${encodeURIComponent(customRef)}` : '';
-
-      if (isM3u8) {
-        const text = await response.text();
-        const rewritten = text.split(/\r?\n/).map(line => {
-          const t = line.trim();
-          if (!t) return line;
-          if (t.startsWith('#')) {
-            if (t.includes('URI=')) {
-              return t.replace(/URI="([^"]+)"/g, (_, p1) =>
-                `URI="/api/proxy?url=${encodeURIComponent(resolveUrl(p1, targetUrl))}${uaParam}${refParam}"`);
-            }
-            return line;
-          }
-          return `/api/proxy?url=${encodeURIComponent(resolveUrl(t, targetUrl))}${uaParam}${refParam}`;
-        }).join('\n');
-        res.setHeader('Content-Type', 'application/x-mpegURL');
-        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-        return res.send(rewritten);
-      }
-
-      // Binary segment
-      const buf = Buffer.from(await response.arrayBuffer());
-      if (contentType) res.setHeader('Content-Type', contentType);
-      else if (targetUrl.includes('.ts')) res.setHeader('Content-Type', 'video/mp2t');
-      else if (targetUrl.includes('.aac')) res.setHeader('Content-Type', 'audio/aac');
-      const cc = response.headers.get('cache-control');
-      res.setHeader('Cache-Control', cc || 'public, max-age=10');
-      return res.send(buf);
+      const nodeStream = Readable.fromWeb(proxyRes.body);
+      nodeStream.on('error', () => {
+        if (!res.headersSent) res.status(502);
+        res.end();
+      });
+      nodeStream.pipe(res);
     } catch (err) {
-      console.error('Proxy error:', err.message);
-      return res.status(500).send(`Proxy failed: ${err.message}`);
+      if (!res.headersSent) res.status(500).send(`Proxy failed: ${err.message}`);
+      else res.end();
     }
   });
 

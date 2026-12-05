@@ -626,6 +626,10 @@ let mpegtsPlayer = null;
 let idleTimer = null;
 let toastTimer = null;
 let ambientInterval = null;
+let activeLoadToken = 0;
+let awaitingKeyframe = false;
+let keyframeGateTimer = null;
+let nativePlaybackCleanup = null;
 
 // ─── HELPERS & VECTOR EMBLEM RENDERER ─────────────────────────────────────────
 function escapeHtml(str) {
@@ -722,10 +726,23 @@ function handleRailCategory(cat) {
   document.getElementById('channels')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-// ─── STREAM ROUTING & DUAL-ENGINE LOADER ──────────────────────────────────────
+// ─── STREAM ROUTING, RAM CEILING & DUAL-ENGINE LOADER ────────────────────────
+function getRamBufferProfile() {
+  const deviceMem = Number(navigator.deviceMemory || 0);
+  const ua = navigator.userAgent || '';
+  const isTvUa = /(Android TV|SMART-TV|SmartTV|Tizen|Web0S|AFT|BRAVIA|MIBOX|FireTV|CrKey)/i.test(ua);
+  const isLowRam = (deviceMem > 0 && deviceMem <= 2.5) || isTvUa;
+  return {
+    isLowRam,
+    maxBufferSize: isLowRam ? 12 * 1024 * 1024 : 24 * 1024 * 1024,
+    maxBufferLength: isLowRam ? 12 : 20,
+    maxMaxBufferLength: isLowRam ? 16 : 28,
+    maxCapHeight: isLowRam ? 1080 : 0
+  };
+}
+
 function buildProxiedUrl(rawUrl, channel) {
-  const effectiveUa = channel?.userAgent || 'VLC/3.0.18 LibVLC/3.0.18';
-  const uaParam = `&ua=${encodeURIComponent(effectiveUa)}`;
+  const uaParam = channel?.userAgent ? `&ua=${encodeURIComponent(channel.userAgent)}` : '';
   const refParam = channel?.referrer ? `&ref=${encodeURIComponent(channel.referrer)}` : '';
   return `${location.origin}/api/proxy?url=${encodeURIComponent(rawUrl)}${uaParam}${refParam}`;
 }
@@ -736,14 +753,56 @@ function shouldStartWithProxy(rawUrl) {
   return location.protocol === 'https:' && rawUrl.startsWith('http://');
 }
 
-function destroyAllPlayers() {
+function clearKeyframeGate() {
+  awaitingKeyframe = false;
+  if (keyframeGateTimer) {
+    clearTimeout(keyframeGateTimer);
+    keyframeGateTimer = null;
+  }
+}
+
+function releaseNativeVideo() {
+  if (nativePlaybackCleanup) {
+    try { nativePlaybackCleanup(); } catch (_) {}
+    nativePlaybackCleanup = null;
+  }
+  if (videoEl && videoEl.getAttribute('src')) {
+    try {
+      videoEl.pause();
+      videoEl.removeAttribute('src');
+      videoEl.load();
+    } catch (_) {}
+  }
+}
+
+function releaseMpegTs() {
+  if (mpegtsPlayer) {
+    try { mpegtsPlayer.pause(); } catch (_) {}
+    try { mpegtsPlayer.unload(); } catch (_) {}
+    try { mpegtsPlayer.detachMediaElement(); } catch (_) {}
+    try { mpegtsPlayer.destroy(); } catch (_) {}
+    mpegtsPlayer = null;
+  }
+}
+
+function releaseHls() {
   if (hls) {
+    try { hls.stopLoad(); } catch (_) {}
+    try { hls.detachMedia(); } catch (_) {}
     try { hls.destroy(); } catch (_) {}
     hls = null;
   }
-  if (mpegtsPlayer) {
-    try { mpegtsPlayer.destroy(); } catch (_) {}
-    mpegtsPlayer = null;
+}
+
+function destroyAllPlayers(options = {}) {
+  clearKeyframeGate();
+  releaseNativeVideo();
+  releaseMpegTs();
+  if (!options.keepHls) {
+    releaseHls();
+  } else if (hls) {
+    try { hls.stopLoad(); } catch (_) {}
+    try { hls.removeAllListeners(); } catch (_) {}
   }
 }
 
@@ -763,25 +822,96 @@ function wakePlayerHud() {
   }
 }
 
+function syncAudioOutput() {
+  if (!videoEl || awaitingKeyframe) return;
+  videoEl.muted = state.isMuted;
+  videoEl.volume = state.isMuted ? 0 : Math.min(1, state.volume / 100);
+}
+
 function loadChannel(channel) {
   if (!channel || !videoEl) return;
+  const token = ++activeLoadToken;
+  const profile = getRamBufferProfile();
+
   state.selectedChannel = channel;
   state.streamActive = false;
   state.isLoading = true;
 
   updateAmbientFallbackColors(channel);
-  destroyAllPlayers();
+  clearKeyframeGate();
+  releaseNativeVideo();
+  releaseMpegTs();
   setOverlay('loading');
   if (unmutePrompt) unmutePrompt.classList.add('hidden');
   videoEl.style.opacity = '0';
 
   if (statusMsg) statusMsg.textContent = `Tuning ${channel.name}…`;
-  if (bufferSub) bufferSub.textContent = 'Negotiating adaptive HD broadcast';
+  if (bufferSub) {
+    bufferSub.textContent = profile.isLowRam
+      ? 'Low-RAM Smart TV Safe Mode (12 MB ceiling)'
+      : 'Negotiating adaptive HD broadcast';
+  }
 
   let useProxyAttempt = shouldStartWithProxy(channel.streamUrl);
   let triedAlternateRoute = false;
 
+  const armKeyframeGate = () => {
+    clearKeyframeGate();
+    awaitingKeyframe = true;
+    videoEl.muted = true;
+    videoEl.volume = 0;
+
+    let released = false;
+    const releaseAudioGate = () => {
+      if (released || token !== activeLoadToken) return;
+      released = true;
+      videoEl.removeEventListener('loadeddata', onFrameCheck);
+      videoEl.removeEventListener('playing', onFrameCheck);
+      clearKeyframeGate();
+      syncAudioOutput();
+      onStreamLive();
+    };
+
+    const onFrameCheck = () => {
+      if (videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+        releaseAudioGate();
+      }
+    };
+
+    videoEl.addEventListener('loadeddata', onFrameCheck);
+    videoEl.addEventListener('playing', onFrameCheck);
+    // 3.5s audio-only fallback for radio feeds without a video track
+    keyframeGateTimer = setTimeout(() => {
+      videoEl.removeEventListener('loadeddata', onFrameCheck);
+      videoEl.removeEventListener('playing', onFrameCheck);
+      releaseAudioGate();
+    }, 3500);
+  };
+
+  const attemptVideoPlay = () => {
+    if (!videoEl || token !== activeLoadToken) return;
+    armKeyframeGate();
+
+    const p = videoEl.play();
+    if (p && typeof p.then === 'function') {
+      p.catch(() => {
+        if (token !== activeLoadToken) return;
+        state.isMuted = true;
+        videoEl.muted = true;
+        videoEl.play().catch(() => {
+          if (token !== activeLoadToken) return;
+          clearKeyframeGate();
+          state.isPlaying = false;
+          state.isLoading = false;
+          setOverlay('paused');
+          updatePlayerUI();
+        });
+      });
+    }
+  };
+
   const startPlayback = () => {
+    if (token !== activeLoadToken) return;
     state.usingProxyNow = useProxyAttempt;
     updatePlayerUI();
 
@@ -789,20 +919,65 @@ function loadChannel(channel) {
       ? buildProxiedUrl(channel.streamUrl, channel)
       : channel.streamUrl;
 
-    const isDirectTs = /\.ts(\?|$)/i.test(channel.streamUrl);
+    const cleanUrl = channel.streamUrl.split('?')[0].toLowerCase();
+    const isFlv = /\.flv$/i.test(cleanUrl);
+    const isDirectTs = /\.ts$/i.test(cleanUrl);
+    const isNativeMedia = /\.(mp4|m4v|webm|ogg|mp3|aac|flac)$/i.test(cleanUrl);
+    const isExtensionlessXtream =
+      /\/live\/[^/]+\/[^/]+\/\d+$/i.test(cleanUrl) ||
+      (/\/[^/]+\/[^/]+\/\d+$/i.test(cleanUrl) && !/\.(m3u8|mpd|mp4|webm)$/i.test(cleanUrl));
 
-    const tryMpegTs = (tsRawUrl) => {
-      if (typeof mpegts === 'undefined' || !mpegts.isSupported || !mpegts.isSupported()) {
+    const tryNativeMedia = (srcUrl) => {
+      destroyAllPlayers({ keepHls: false });
+      state.activeEngine = 'Native Video';
+      updatePlayerUI();
+
+      videoEl.src = srcUrl;
+      const onLoadedMeta = () => attemptVideoPlay();
+      const onNativeErr = () => {
+        if (token !== activeLoadToken) return;
+        if (state.routeMode === 'auto' && !triedAlternateRoute) {
+          triedAlternateRoute = true;
+          useProxyAttempt = !useProxyAttempt;
+          startPlayback();
+          return;
+        }
+        showPlaybackError('Unable to play this media stream.');
+      };
+      videoEl.addEventListener('loadedmetadata', onLoadedMeta, { once: true });
+      videoEl.addEventListener('error', onNativeErr, { once: true });
+      nativePlaybackCleanup = () => {
+        videoEl.removeEventListener('loadedmetadata', onLoadedMeta);
+        videoEl.removeEventListener('error', onNativeErr);
+      };
+      return true;
+    };
+
+    const tryMpegTs = (tsRawUrl, containerType = 'mpegts') => {
+      if (
+        typeof mpegts === 'undefined' ||
+        !mpegts.isSupported ||
+        !mpegts.isSupported() ||
+        (typeof mpegts.getFeatureList === 'function' && !mpegts.getFeatureList().mseLivePlayback)
+      ) {
         return false;
       }
-      destroyAllPlayers();
-      state.activeEngine = 'MPEG-TS';
+      destroyAllPlayers({ keepHls: false });
+      state.activeEngine = containerType === 'flv' ? 'FLV Live' : 'MPEG-TS';
       updatePlayerUI();
 
       const tsSrc = useProxyAttempt ? buildProxiedUrl(tsRawUrl, channel) : tsRawUrl;
       const player = mpegts.createPlayer(
-        { type: 'mse', isLive: true, url: tsSrc },
-        { enableWorker: true, lazyLoad: false, liveBufferLatencyChasing: true, autoCleanupSourceBuffer: true }
+        { type: containerType, isLive: true, url: tsSrc },
+        {
+          enableWorker: true,
+          enableStashBuffer: false,
+          lazyLoad: false,
+          liveBufferLatencyChasing: true,
+          autoCleanupSourceBuffer: true,
+          autoCleanupMaxBackwardDuration: 6,
+          autoCleanupMinBackwardDuration: 2
+        }
       );
 
       mpegtsPlayer = player;
@@ -811,6 +986,7 @@ function loadChannel(channel) {
       attemptVideoPlay();
 
       player.on(mpegts.Events.ERROR, () => {
+        if (token !== activeLoadToken) return;
         if (state.routeMode === 'auto' && !triedAlternateRoute) {
           triedAlternateRoute = true;
           useProxyAttempt = !useProxyAttempt;
@@ -822,32 +998,71 @@ function loadChannel(channel) {
       return true;
     };
 
-    if (isDirectTs && tryMpegTs(channel.streamUrl)) return;
+    if (isFlv && tryMpegTs(channel.streamUrl, 'flv')) return;
+    if ((isDirectTs || isExtensionlessXtream) && tryMpegTs(channel.streamUrl, 'mpegts')) return;
+    if (isNativeMedia && tryNativeMedia(finalSrc)) return;
 
     if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+      destroyAllPlayers({ keepHls: true });
       state.activeEngine = 'HLS';
       updatePlayerUI();
 
       let netRetries = 0;
-      const hlsInstance = new Hls({
-        enableWorker: true,
-        lowLatencyMode: true,
-        backBufferLength: 30,
-        maxBufferLength: 60,
-        manifestLoadingTimeOut: 14000,
-        manifestLoadingMaxRetry: 2,
-        fragLoadingTimeOut: 18000,
-        fragLoadingMaxRetry: 3
+      let hlsInstance = hls;
+      if (!hlsInstance) {
+        hlsInstance = new Hls({
+          enableWorker: true,
+          lowLatencyMode: true,
+          backBufferLength: 0,
+          maxBufferSize: profile.maxBufferSize,
+          maxBufferLength: profile.maxBufferLength,
+          maxMaxBufferLength: profile.maxMaxBufferLength,
+          liveSyncDuration: 3.5,
+          liveMaxLatencyDuration: 8,
+          maxLiveSyncPlaybackRate: 1.03,
+          manifestLoadingTimeOut: 14000,
+          manifestLoadingMaxRetry: 1,
+          fragLoadingTimeOut: 18000,
+          fragLoadingMaxRetry: 2
+        });
+        hls = hlsInstance;
+        hlsInstance.attachMedia(videoEl);
+      } else {
+        hlsInstance.stopLoad();
+        hlsInstance.removeAllListeners();
+        if (!hlsInstance.media) {
+          hlsInstance.attachMedia(videoEl);
+        }
+      }
+
+      hlsInstance.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
+        if (token !== activeLoadToken) return;
+        if (profile.maxCapHeight > 0 && Array.isArray(data?.levels) && data.levels.length > 0) {
+          const capIdx = data.levels.reduce(
+            (best, lvl, idx) => ((lvl.height || 0) <= profile.maxCapHeight ? idx : best),
+            -1
+          );
+          if (capIdx >= 0) hlsInstance.autoLevelCapping = capIdx;
+        } else {
+          hlsInstance.autoLevelCapping = -1;
+        }
+        attemptVideoPlay();
       });
 
-      hls = hlsInstance;
-      hlsInstance.loadSource(finalSrc);
-      hlsInstance.attachMedia(videoEl);
-
-      hlsInstance.on(Hls.Events.MANIFEST_PARSED, attemptVideoPlay);
-
       hlsInstance.on(Hls.Events.ERROR, (_, data) => {
-        if (!data.fatal) return;
+        if (token !== activeLoadToken || !data.fatal) return;
+
+        const maybeRawTs =
+          data.details === 'manifestParsingError' ||
+          data.details === 'manifestIncompatibleCodecsError' ||
+          data.details === 'bufferAddCodecError';
+
+        if (maybeRawTs) {
+          const tsCandidate = channel.streamUrl.includes('/live/') && channel.streamUrl.endsWith('.m3u8')
+            ? channel.streamUrl.replace(/\.m3u8$/, '.ts')
+            : channel.streamUrl;
+          if (tryMpegTs(tsCandidate, 'mpegts')) return;
+        }
 
         if (state.routeMode === 'auto' && !triedAlternateRoute) {
           triedAlternateRoute = true;
@@ -857,19 +1072,18 @@ function loadChannel(channel) {
               ? 'Switching to Edge CORS/HTTPS Relay…'
               : 'Trying direct broadcast route…';
           }
-          destroyAllPlayers();
           startPlayback();
           return;
         }
 
         if (channel.streamUrl.includes('/live/') && channel.streamUrl.endsWith('.m3u8')) {
-          if (tryMpegTs(channel.streamUrl.replace(/\.m3u8$/, '.ts'))) return;
+          if (tryMpegTs(channel.streamUrl.replace(/\.m3u8$/, '.ts'), 'mpegts')) return;
         }
 
         if (data.type === Hls.ErrorTypes.NETWORK_ERROR && netRetries < 1) {
           netRetries++;
           setTimeout(() => {
-            if (hls === hlsInstance) hlsInstance.startLoad();
+            if (token === activeLoadToken && hls === hlsInstance) hlsInstance.startLoad();
           }, 1200);
           return;
         }
@@ -879,15 +1093,26 @@ function loadChannel(channel) {
           return;
         }
 
-        destroyAllPlayers();
+        releaseHls();
         showPlaybackError('The upstream broadcaster may be offline or region-restricted. Try switching routes or selecting another channel.');
       });
+
+      hlsInstance.loadSource(finalSrc);
     } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+      destroyAllPlayers({ keepHls: false });
       state.activeEngine = 'Native HLS';
       updatePlayerUI();
       videoEl.src = finalSrc;
-      videoEl.addEventListener('loadedmetadata', attemptVideoPlay, { once: true });
-      videoEl.addEventListener('error', () => showPlaybackError('Unable to open native HLS stream.'), { once: true });
+      const onLoadedMeta = () => attemptVideoPlay();
+      const onNativeErr = () => {
+        if (token === activeLoadToken) showPlaybackError('Unable to open native HLS stream.');
+      };
+      videoEl.addEventListener('loadedmetadata', onLoadedMeta, { once: true });
+      videoEl.addEventListener('error', onNativeErr, { once: true });
+      nativePlaybackCleanup = () => {
+        videoEl.removeEventListener('loadedmetadata', onLoadedMeta);
+        videoEl.removeEventListener('error', onNativeErr);
+      };
     } else {
       showPlaybackError('HLS video streaming is not supported in this browser.');
     }
@@ -895,26 +1120,6 @@ function loadChannel(channel) {
 
   startPlayback();
   renderAllViews();
-}
-
-function attemptVideoPlay() {
-  if (!videoEl) return;
-  videoEl.muted = state.isMuted;
-  videoEl.volume = state.isMuted ? 0 : Math.min(1, state.volume / 100);
-
-  const p = videoEl.play();
-  if (p && typeof p.then === 'function') {
-    p.then(onStreamLive).catch(() => {
-      state.isMuted = true;
-      videoEl.muted = true;
-      videoEl.play().then(onStreamLive).catch(() => {
-        state.isPlaying = false;
-        state.isLoading = false;
-        setOverlay('paused');
-        updatePlayerUI();
-      });
-    });
-  }
 }
 
 function onStreamLive() {
@@ -977,8 +1182,7 @@ function toggleMute() {
   if (!videoEl) return;
   state.isMuted = !state.isMuted;
   if (!state.isMuted && state.volume === 0) state.volume = 80;
-  videoEl.muted = state.isMuted;
-  videoEl.volume = state.isMuted ? 0 : Math.min(1, state.volume / 100);
+  syncAudioOutput();
   if (unmutePrompt) unmutePrompt.classList.toggle('hidden', !state.isMuted || !state.streamActive);
   updatePlayerUI();
 }
@@ -991,10 +1195,7 @@ function setVolumeLevel(val) {
   const num = Math.max(0, Math.min(100, Number(val)));
   state.volume = num;
   state.isMuted = num === 0;
-  if (videoEl) {
-    videoEl.volume = num / 100;
-    videoEl.muted = state.isMuted;
-  }
+  syncAudioOutput();
   if (unmutePrompt && !state.isMuted) unmutePrompt.classList.add('hidden');
   updatePlayerUI();
 }

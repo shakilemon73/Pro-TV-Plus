@@ -46,6 +46,20 @@ export default function VideoPlayer({
   const hlsRef = useRef<Hls | null>(null);
   const mpegtsRef = useRef<mpegts.Player | null>(null);
   const idleTimerRef = useRef<number | null>(null);
+  const keyframeTimerRef = useRef<number | null>(null);
+  const awaitingKeyframeRef = useRef<boolean>(true);
+  const userAudioRef = useRef<{ isMuted: boolean; volume: number }>({ isMuted: true, volume: 85 });
+
+  const isLowRam = (() => {
+    if (typeof navigator === 'undefined') return false;
+    const mem = (navigator as any).deviceMemory;
+    const ua = navigator.userAgent || '';
+    return (typeof mem === 'number' && mem <= 2.5) || /AFT|BRAVIA|Android TV|SMART-TV|SmartTV|CrKey|MIBOX/i.test(ua);
+  })();
+
+  const ramBufferConfig = isLowRam
+    ? { maxBufferSize: 12 * 1000 * 1000, maxBufferLength: 12, maxMaxBufferLength: 16 }
+    : { maxBufferSize: 24 * 1000 * 1000, maxBufferLength: 20, maxMaxBufferLength: 28 };
 
   const wakeHud = () => {
     setIsIdle(false);
@@ -70,26 +84,66 @@ export default function VideoPlayer({
     return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
   }, []);
 
+  // Final cleanup only on component unmount (single reusable player lifecycle)
+  useEffect(() => {
+    return () => {
+      if (keyframeTimerRef.current) window.clearTimeout(keyframeTimerRef.current);
+      if (hlsRef.current) {
+        try { hlsRef.current.destroy(); } catch {}
+        hlsRef.current = null;
+      }
+      if (mpegtsRef.current) {
+        try {
+          mpegtsRef.current.pause();
+          mpegtsRef.current.unload();
+          mpegtsRef.current.detachMediaElement();
+          mpegtsRef.current.destroy();
+        } catch {}
+        mpegtsRef.current = null;
+      }
+    };
+  }, []);
+
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !channel) return;
 
-    setStreamActive(false);
-    setIsLoading(true);
-    setPlaybackError(null);
-
-    const destroyPlayers = () => {
-      if (hlsRef.current) {
-        hlsRef.current.destroy();
-        hlsRef.current = null;
+    let cancelled = false;
+    const clearKeyframeGate = () => {
+      if (keyframeTimerRef.current) {
+        window.clearTimeout(keyframeTimerRef.current);
+        keyframeTimerRef.current = null;
       }
+    };
+
+    const destroyMpegTs = () => {
       if (mpegtsRef.current) {
-        mpegtsRef.current.destroy();
+        try {
+          mpegtsRef.current.pause();
+          mpegtsRef.current.unload();
+          mpegtsRef.current.detachMediaElement();
+          mpegtsRef.current.destroy();
+        } catch {}
         mpegtsRef.current = null;
       }
     };
 
-    destroyPlayers();
+    const destroyHls = () => {
+      if (hlsRef.current) {
+        try { hlsRef.current.destroy(); } catch {}
+        hlsRef.current = null;
+      }
+    };
+
+    clearKeyframeGate();
+    // Keyframe Gate: keep audio muted at 0 until first video frame renders
+    awaitingKeyframeRef.current = true;
+    video.muted = true;
+    video.volume = 0;
+
+    setStreamActive(false);
+    setIsLoading(true);
+    setPlaybackError(null);
 
     const isHttps = typeof window !== 'undefined' && window.location.protocol === 'https:';
     const isHttp = channel.streamUrl.startsWith('http://');
@@ -97,111 +151,216 @@ export default function VideoPlayer({
     let triedAlternate = false;
 
     const buildProxyUrl = (rawUrl: string) => {
-      const ua = channel.userAgent || 'VLC/3.0.18 LibVLC/3.0.18';
-      const ref = channel.referrer ? `&ref=${encodeURIComponent(channel.referrer)}` : '';
-      return `${window.location.origin}/api/proxy?url=${encodeURIComponent(rawUrl)}&ua=${encodeURIComponent(ua)}${ref}`;
+      const uaParam = channel.userAgent ? `&ua=${encodeURIComponent(channel.userAgent)}` : '';
+      const refParam = channel.referrer ? `&ref=${encodeURIComponent(channel.referrer)}` : '';
+      return `${window.location.origin}/api/proxy?url=${encodeURIComponent(rawUrl)}${uaParam}${refParam}`;
     };
 
-    const playVideo = () => {
-      video.muted = isMuted;
-      video.volume = isMuted ? 0 : Math.min(1, volume / 100);
-      video.play()
-        .then(() => {
-          setIsPlaying(true);
-          setStreamActive(true);
-          setIsLoading(false);
-        })
-        .catch(() => {
-          video.muted = true;
-          setIsMuted(true);
-          video.play()
-            .then(() => {
-              setIsPlaying(true);
-              setStreamActive(true);
-              setIsLoading(false);
-            })
-            .catch(() => {
-              setIsPlaying(false);
-              setIsLoading(false);
-            });
+    const openKeyframeGate = () => {
+      if (cancelled || !awaitingKeyframeRef.current) return;
+      awaitingKeyframeRef.current = false;
+      clearKeyframeGate();
+      setIsPlaying(true);
+      setStreamActive(true);
+      setIsLoading(false);
+      video.muted = userAudioRef.current.isMuted;
+      video.volume = userAudioRef.current.isMuted ? 0 : Math.min(1, userAudioRef.current.volume / 100);
+    };
+
+    const playWithKeyframeGate = () => {
+      if (cancelled) return;
+      clearKeyframeGate();
+
+      const onFrameReady = () => {
+        if (cancelled) return;
+        if (video.videoWidth > 0 || video.readyState >= 2) openKeyframeGate();
+      };
+
+      video.addEventListener('loadeddata', onFrameReady, { once: true });
+      video.addEventListener('playing', onFrameReady, { once: true });
+      keyframeTimerRef.current = window.setTimeout(() => {
+        if (!cancelled && awaitingKeyframeRef.current && !video.paused) openKeyframeGate();
+      }, 3500);
+
+      video.play().catch(() => {
+        if (cancelled) return;
+        userAudioRef.current.isMuted = true;
+        setIsMuted(true);
+        video.muted = true;
+        video.play().catch(() => {
+          if (!cancelled) {
+            setIsPlaying(false);
+            setIsLoading(false);
+          }
         });
+      });
     };
 
     const startStream = () => {
+      if (cancelled) return;
       setUsingProxyNow(useProxyAttempt);
+      const cleanPath = channel.streamUrl.split('?')[0].toLowerCase();
       const src = useProxyAttempt ? buildProxyUrl(channel.streamUrl) : channel.streamUrl;
-      const isDirectTs = /\.ts(\?|$)/i.test(channel.streamUrl);
+      const isDirectTs = cleanPath.endsWith('.ts');
+      const isDirectFlv = cleanPath.endsWith('.flv');
+      const isNativeMedia =
+        cleanPath.endsWith('.mp4') ||
+        cleanPath.endsWith('.webm') ||
+        cleanPath.endsWith('.m4v') ||
+        cleanPath.endsWith('.aac') ||
+        cleanPath.endsWith('.mp3');
 
-      const loadMpegTs = (tsRaw: string) => {
-        if (!mpegts.isSupported()) return false;
-        destroyPlayers();
+      const loadMpegTs = (tsRaw: string, containerType: 'mpegts' | 'flv' = 'mpegts') => {
+        const features = mpegts.getFeatureList();
+        if (!mpegts.isSupported() || !features.mseLivePlayback) return false;
+        destroyHls();
+        destroyMpegTs();
         setActiveEngine('MPEG-TS');
-        const tsUrl = useProxyAttempt ? buildProxyUrl(tsRaw) : tsRaw;
+        const tsUrl = useProxyAttempt
+          ? buildProxyUrl(tsRaw)
+          : tsRaw.startsWith('/')
+            ? `${window.location.origin}${tsRaw}`
+            : tsRaw;
+
         const player = mpegts.createPlayer(
-          { type: 'mse', isLive: true, url: tsUrl },
-          { enableWorker: true, lazyLoad: false, liveBufferLatencyChasing: true, autoCleanupSourceBuffer: true }
+          { type: containerType, isLive: true, url: tsUrl },
+          {
+            enableWorker: true,
+            lazyLoad: false,
+            enableStashBuffer: false,
+            liveBufferLatencyChasing: true,
+            liveBufferLatencyMaxLatency: 3.5,
+            liveBufferLatencyMinRemain: 0.6,
+            autoCleanupSourceBuffer: true,
+            autoCleanupMaxBackwardDuration: 6,
+            autoCleanupMinBackwardDuration: 2,
+          }
         );
         mpegtsRef.current = player;
         player.attachMediaElement(video);
         player.load();
-        playVideo();
+        playWithKeyframeGate();
         player.on(mpegts.Events.ERROR, () => {
+          if (cancelled) return;
           if (routeMode === 'auto' && !triedAlternate) {
             triedAlternate = true;
             useProxyAttempt = !useProxyAttempt;
             startStream();
             return;
           }
+          clearKeyframeGate();
           setPlaybackError('This live broadcast feed did not respond or is temporarily offline.');
           setIsLoading(false);
         });
         return true;
       };
 
-      if (isDirectTs && loadMpegTs(channel.streamUrl)) return;
-
-      if (Hls.isSupported()) {
-        setActiveEngine('HLS');
-        const hls = new Hls({
-          enableWorker: true,
-          lowLatencyMode: true,
-          backBufferLength: 30,
-          maxBufferLength: 60,
-          manifestLoadingTimeOut: 14000,
-          manifestLoadingMaxRetry: 2,
-          fragLoadingTimeOut: 18000,
-          fragLoadingMaxRetry: 3
-        });
-        hlsRef.current = hls;
-        hls.loadSource(src);
-        hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, playVideo);
-        hls.on(Hls.Events.ERROR, (_, data) => {
-          if (!data.fatal) return;
+      if (isNativeMedia) {
+        destroyHls();
+        destroyMpegTs();
+        setActiveEngine('Native HLS');
+        video.src = src;
+        playWithKeyframeGate();
+        video.addEventListener('error', () => {
+          if (cancelled) return;
           if (routeMode === 'auto' && !triedAlternate) {
             triedAlternate = true;
             useProxyAttempt = !useProxyAttempt;
-            destroyPlayers();
+            startStream();
+          } else {
+            setPlaybackError('Unable to load media stream.');
+            setIsLoading(false);
+          }
+        }, { once: true });
+        return;
+      }
+
+      if ((isDirectTs || isDirectFlv) && loadMpegTs(channel.streamUrl, isDirectFlv ? 'flv' : 'mpegts')) {
+        return;
+      }
+
+      if (Hls.isSupported()) {
+        destroyMpegTs();
+        setActiveEngine('HLS');
+
+        let hls = hlsRef.current;
+        if (!hls) {
+          hls = new Hls({
+            enableWorker: true,
+            lowLatencyMode: true,
+            backBufferLength: 0,
+            maxBufferLength: ramBufferConfig.maxBufferLength,
+            maxMaxBufferLength: ramBufferConfig.maxMaxBufferLength,
+            maxBufferSize: ramBufferConfig.maxBufferSize,
+            liveSyncDuration: 3.5,
+            liveMaxLatencyDuration: 8,
+            maxLiveSyncPlaybackRate: 1.03,
+            manifestLoadingTimeOut: 14000,
+            manifestLoadingMaxRetry: 2,
+            fragLoadingTimeOut: 18000,
+            fragLoadingMaxRetry: 3,
+            capLevelToPlayerSize: isLowRam,
+          });
+          hls.attachMedia(video);
+          hlsRef.current = hls;
+        } else {
+          hls.stopLoad();
+        }
+
+        hls.removeAllListeners();
+
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (cancelled) return;
+          if (isLowRam && hls!.levels.length > 0) {
+            const capIdx = hls!.levels.reduce((best, lvl, idx) => {
+              if (lvl.height <= 1080 && (best === -1 || lvl.height > hls!.levels[best].height)) return idx;
+              return best;
+            }, -1);
+            if (capIdx !== -1) hls!.autoLevelCapping = capIdx;
+          }
+          playWithKeyframeGate();
+        });
+
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (cancelled || !data.fatal) return;
+
+          if (
+            data.details === 'manifestParsingError' ||
+            data.details === 'manifestIncompatibleCodecsError' ||
+            data.details === 'bufferAddCodecError'
+          ) {
+            const tsTarget = channel.streamUrl.includes('/live/') && channel.streamUrl.endsWith('.m3u8')
+              ? channel.streamUrl.replace(/\.m3u8$/, '.ts')
+              : channel.streamUrl;
+            if (loadMpegTs(tsTarget, 'mpegts')) return;
+          }
+
+          if (routeMode === 'auto' && !triedAlternate) {
+            triedAlternate = true;
+            useProxyAttempt = !useProxyAttempt;
             startStream();
             return;
           }
           if (channel.streamUrl.includes('/live/') && channel.streamUrl.endsWith('.m3u8')) {
-            if (loadMpegTs(channel.streamUrl.replace(/\.m3u8$/, '.ts'))) return;
+            if (loadMpegTs(channel.streamUrl.replace(/\.m3u8$/, '.ts'), 'mpegts')) return;
           }
           if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-            hls.recoverMediaError();
+            hls!.recoverMediaError();
             return;
           }
-          destroyPlayers();
+          clearKeyframeGate();
           setPlaybackError('The upstream broadcaster may be offline or region-restricted. Try switching routes or selecting another channel.');
           setStreamActive(false);
           setIsLoading(false);
         });
+
+        hls.loadSource(src);
       } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
         setActiveEngine('Native HLS');
         video.src = src;
-        video.addEventListener('loadedmetadata', playVideo, { once: true });
+        video.addEventListener('loadedmetadata', playWithKeyframeGate, { once: true });
         video.addEventListener('error', () => {
+          if (cancelled) return;
           setPlaybackError('Unable to load native HLS stream.');
           setIsLoading(false);
         }, { once: true });
@@ -212,7 +371,16 @@ export default function VideoPlayer({
     };
 
     startStream();
-    return destroyPlayers;
+
+    return () => {
+      cancelled = true;
+      clearKeyframeGate();
+      if (hlsRef.current) {
+        hlsRef.current.stopLoad();
+        hlsRef.current.removeAllListeners();
+      }
+      destroyMpegTs();
+    };
   }, [channel?.streamUrl, channel?.id, routeMode]);
 
   useEffect(() => {
@@ -223,8 +391,9 @@ export default function VideoPlayer({
   }, [isPlaying]);
 
   useEffect(() => {
+    userAudioRef.current = { isMuted, volume };
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || awaitingKeyframeRef.current) return;
     video.muted = isMuted;
     video.volume = isMuted ? 0 : Math.min(1, volume / 100);
   }, [isMuted, volume]);
